@@ -2135,3 +2135,30 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { box-shadow: 
     transition-duration: 1ms !important;
   }
 }
+
+/* Home greeting — text swaps in with a quick rise */
+.home-greeting { animation: pulse-num-in var(--dur-major) var(--ease-out) both; max-width: 16ch; }
+
+/* Join — compress, then confirm with a lime "YOU'RE IN" */
+.run-join-cta { transition: transform var(--dur-micro) var(--ease-spring), background-color var(--dur-med) var(--ease-out), letter-spacing var(--dur-med) var(--ease-out); }
+.run-join-cta.is-pending { transform: scale(0.97); letter-spacing: 2px; }
+.rsvp-in-pop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: var(--stroke) solid var(--color-border);
+  background: var(--color-bg-accent);
+  animation: pulse-join-pop var(--dur-major) var(--ease-spring) both;
+}
+.rsvp-check {
+  display: inline-grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  background: var(--color-text-primary);
+  color: var(--color-bg-accent);
+  font-size: 15px;
+  animation: pulse-join-check 420ms var(--ease-spring) 120ms both;
+}
+@keyframes pulse-join-pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes pulse-join-check { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: none; } }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomeGreeting } from "@/app/components/home-greeting";
 import { EmptyState } from "@/app/components/empty-state";
 import { PageHeader } from "@/app/components/page-header";
 import { RunCard } from "@/app/components/run-card";
@@ -22,13 +23,7 @@ export default async function HomePage() {
     <>
       <PageHeader variant="brand" />
 
-      <section className="home-compact">
-        <p className="home-kicker">Your people</p>
-        <h1 className="home-headline">MY SOCIAL WORLD.</h1>
-        <p className="home-support">
-          Runs from people you follow — not every run on the planet.
-        </p>
-      </section>
+      <HomeGreeting />
 
       <section className="page-section">
         <SectionHeader
