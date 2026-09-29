@@ -33,10 +33,10 @@ export default async function RunDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; created?: string }>;
 }) {
   const { id } = await params;
-  const { error: queryError } = await searchParams;
+  const { error: queryError, created } = await searchParams;
 
   const demoRun = DEMO_RUNS.find((item) => item.id === id) ?? null;
   const isDemo = Boolean(demoRun);
@@ -219,6 +219,10 @@ export default async function RunDetailPage({
         <p className="home-demo-banner" role="status">
           {demoBannerCopy()}
         </p>
+      ) : null}
+
+      {created ? (
+        <p className="run-ready" role="status">RUN READY. ✓</p>
       ) : null}
 
       <article className="run-event">
