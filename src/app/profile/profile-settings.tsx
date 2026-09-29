@@ -162,6 +162,7 @@ export function StravaPanel({
       </p>
       {connected ? (
         <>
+          {canReadActivities ? <p className="rsvp-in-pop success-chip">CONNECTED ✓</p> : null}
           {!canReadActivities ? (
             <p className="form-error">
               Allow activity access to import your runs.
