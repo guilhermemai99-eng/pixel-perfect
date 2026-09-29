@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiLocationsRouteImport } from './routes/api/locations'
+import { Route as ApiPublicAvatarsSplatRouteImport } from './routes/api/public/avatars/$'
+import { Route as ApiPublicStravaCallbackRouteImport } from './routes/api/public/strava/callback'
+import { Route as ApiPublicStravaWebhookRouteImport } from './routes/api/public/strava/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLocationsRoute = ApiLocationsRouteImport.update({
+  id: '/api/locations',
+  path: '/api/locations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAvatarsSplatRoute = ApiPublicAvatarsSplatRouteImport.update({
+  id: '/api/public/avatars/$',
+  path: '/api/public/avatars/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStravaCallbackRoute = ApiPublicStravaCallbackRouteImport.update({
+  id: '/api/public/strava/callback',
+  path: '/api/public/strava/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStravaWebhookRoute = ApiPublicStravaWebhookRouteImport.update({
+  id: '/api/public/strava/webhook',
+  path: '/api/public/strava/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/locations': typeof ApiLocationsRoute
+  '/api/public/avatars/$': typeof ApiPublicAvatarsSplatRoute
+  '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
+  '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/locations': typeof ApiLocationsRoute
+  '/api/public/avatars/$': typeof ApiPublicAvatarsSplatRoute
+  '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
+  '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/locations': typeof ApiLocationsRoute
+  '/api/public/avatars/$': typeof ApiPublicAvatarsSplatRoute
+  '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
+  '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/health'
+    | '/api/locations'
+    | '/api/public/avatars/$'
+    | '/api/public/strava/callback'
+    | '/api/public/strava/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/health'
+    | '/api/locations'
+    | '/api/public/avatars/$'
+    | '/api/public/strava/callback'
+    | '/api/public/strava/webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/health'
+    | '/api/locations'
+    | '/api/public/avatars/$'
+    | '/api/public/strava/callback'
+    | '/api/public/strava/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiHealthRoute: typeof ApiHealthRoute
+  ApiLocationsRoute: typeof ApiLocationsRoute
+  ApiPublicAvatarsSplatRoute: typeof ApiPublicAvatarsSplatRoute
+  ApiPublicStravaCallbackRoute: typeof ApiPublicStravaCallbackRoute
+  ApiPublicStravaWebhookRoute: typeof ApiPublicStravaWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/locations': {
+      id: '/api/locations'
+      path: '/api/locations'
+      fullPath: '/api/locations'
+      preLoaderRoute: typeof ApiLocationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/avatars/$': {
+      id: '/api/public/avatars/$'
+      path: '/api/public/avatars/$'
+      fullPath: '/api/public/avatars/$'
+      preLoaderRoute: typeof ApiPublicAvatarsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/strava/callback': {
+      id: '/api/public/strava/callback'
+      path: '/api/public/strava/callback'
+      fullPath: '/api/public/strava/callback'
+      preLoaderRoute: typeof ApiPublicStravaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/strava/webhook': {
+      id: '/api/public/strava/webhook'
+      path: '/api/public/strava/webhook'
+      fullPath: '/api/public/strava/webhook'
+      preLoaderRoute: typeof ApiPublicStravaWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiHealthRoute: ApiHealthRoute,
+  ApiLocationsRoute: ApiLocationsRoute,
+  ApiPublicAvatarsSplatRoute: ApiPublicAvatarsSplatRoute,
+  ApiPublicStravaCallbackRoute: ApiPublicStravaCallbackRoute,
+  ApiPublicStravaWebhookRoute: ApiPublicStravaWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
