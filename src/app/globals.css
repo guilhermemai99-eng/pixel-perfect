@@ -2225,3 +2225,17 @@ input, select, textarea { font-size: 16px; }
 .nav-item:active { transform: scale(0.96); }
 /* Keep focused fields clear of the fixed nav */
 input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
+
+/* ---------- Run detail as event ---------- */
+.run-event-stats { grid-template-columns: 1fr 1.4fr 0.8fr; margin: 4px 0 8px; }
+.run-event-stats dd { font-size: 22px; }
+.run-event .run-event-distance .run-card-km { font-size: clamp(96px, 34vw, 160px); line-height: 0.82; letter-spacing: -0.05em; }
+/* Join CTA stays under the thumb, above the bottom menu */
+.run-event-actions {
+  position: sticky;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  z-index: 20;
+  background: var(--color-bg-canvas);
+  padding-top: 8px;
+}
+.run-event-actions .run-join-cta { width: 100%; box-shadow: 4px 4px 0 var(--color-border); }
