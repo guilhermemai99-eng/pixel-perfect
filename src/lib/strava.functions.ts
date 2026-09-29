@@ -95,7 +95,15 @@ export const syncStravaFn = createServerFn({ method: "POST" })
       console.error("strava sync failed", error);
       const message = error instanceof Error ? error.message : "";
       if (message.includes("Strava activities 403")) {
-        return { error: "Strava needs permission to read your activities. Reauthorize the connection below." };
+        if (message.includes("Inactive")) {
+          return { error: "The PULSE app on Strava is inactive. The app owner needs to reactivate it in Strava's API settings." };
+        }
+        const scopes = tokens.connection.scopes ?? "";
+        const hasActivity = scopes.split(",").some((s) => ["activity:read", "activity:read_all"].includes(s.trim()));
+        if (!hasActivity) {
+          return { error: "Strava needs permission to read your activities. Reauthorize the connection below." };
+        }
+        return { error: "Strava refused the request. Try again in a moment." };
       }
       return { error: "Could not sync Strava right now." };
     }
