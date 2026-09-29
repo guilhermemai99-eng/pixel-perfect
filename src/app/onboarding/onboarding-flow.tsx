@@ -316,15 +316,15 @@ export function OnboardingFlow({
       </p>
 
       {step === "intro" ? (
-        <section className="onboarding-panel">
+        <section className="onboarding-panel" key={step}>
           <h1>FIRST THINGS FIRST.</h1>
           <p className="lede">Let&apos;s build your running identity.</p>
         </section>
       ) : null}
 
       {step === "name" ? (
-        <section className="onboarding-panel">
-          <h1>What should people call you?</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>WHO ARE YOU?</h1>
           <label>
             <span className="meta">Name</span>
             <input value={name} onChange={(e) => setName(e.target.value)} />
@@ -333,8 +333,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "handle" ? (
-        <section className="onboarding-panel">
-          <h1>Claim your @.</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>CLAIM YOUR @.</h1>
           <label>
             <span className="meta">Username</span>
             <input
@@ -357,8 +357,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "photo" ? (
-        <section className="onboarding-panel">
-          <h1>Put a face to the pace.</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>PUT A FACE TO THE PACE.</h1>
           <Avatar
             name={name}
             userId={profile.id}
@@ -386,8 +386,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "location" ? (
-        <section className="onboarding-panel">
-          <h1>Where do you run?</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>WHERE DO YOU RUN?</h1>
           <p className="lede">City or area — never exact pin on your public profile.</p>
           <label>
             <span className="meta">Place</span>
@@ -401,8 +401,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "experience" ? (
-        <section className="onboarding-panel">
-          <h1>How long have you been running?</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>HOW LONG HAVE YOU BEEN RUNNING?</h1>
           <div className="choice-grid">
             {ONBOARDING_EXPERIENCE.map((value) => (
               <button
@@ -427,8 +427,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "distance" ? (
-        <section className="onboarding-panel">
-          <h1>Typical distance?</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>WHAT DO YOU RUN?</h1>
           <div className="choice-grid">
             {ONBOARDING_DISTANCES.map((value) => (
               <button
@@ -445,8 +445,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "pace" ? (
-        <section className="onboarding-panel">
-          <h1>Typical pace?</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>HOW FAST?</h1>
           {!paceUnknown ? (
             <p className="run-card-pace">
               {formatPace(paceMin * 60 + paceSec)}
@@ -490,8 +490,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "prs" ? (
-        <section className="onboarding-panel">
-          <h1>Personal records?</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>YOUR BEST TIMES?</h1>
           <p className="lede">Optional. Skip if you don&apos;t know yet.</p>
           {!prsUnknown ? (
             <div className="pr-onboarding">
@@ -525,8 +525,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "tags" ? (
-        <section className="onboarding-panel">
-          <h1>Running personality</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>WHAT KIND OF RUNNER ARE YOU?</h1>
           <p className="lede">Pick what fits. Multiple ok.</p>
           <div className="choice-grid">
             {ONBOARDING_TAGS.map((tag) => {
@@ -551,8 +551,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "privacy" ? (
-        <section className="onboarding-panel">
-          <h1>Who can see you?</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>WHO CAN SEE YOU?</h1>
           <div className="choice-grid">
             <button
               type="button"
@@ -573,8 +573,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "strava" ? (
-        <section className="onboarding-panel">
-          <h1>Already have your miles somewhere?</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>CONNECT STRAVA?</h1>
           <p className="lede">
             Connect Strava to import verified PRs. Tokens stay server-side.
           </p>
@@ -590,8 +590,8 @@ export function OnboardingFlow({
       ) : null}
 
       {step === "done" ? (
-        <section className="onboarding-panel">
-          <h1>YOUR RUNNING IDENTITY IS READY.</h1>
+        <section className="onboarding-panel" key={step}>
+          <h1>WELCOME TO PULSE.</h1>
           <p className="lede">Find your pace. Find your people.</p>
           <Avatar
             name={name}
