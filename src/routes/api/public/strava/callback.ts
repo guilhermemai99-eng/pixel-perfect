@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-let popupMode = false;
-
-function back(origin: string, path: string) {
+function back(popupMode: boolean, origin: string, path: string) {
   const target = new URL(path, origin).toString();
   if (!popupMode) return Response.redirect(target, 302);
   const ok = path.includes("strava=connected");
@@ -19,17 +17,17 @@ export const Route = createFileRoute("/api/public/strava/callback")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const origin = url.origin;
-        popupMode = url.searchParams.get("popup") === "1";
-        if (url.searchParams.get("error")) return back(origin, "/profile/settings/strava?error=Strava%20access%20was%20denied");
+        const popupMode = url.searchParams.get("popup") === "1";
+        if (url.searchParams.get("error")) return back(popupMode, origin, "/profile/settings/strava?error=Strava%20access%20was%20denied");
         const { hasStravaConfig, stravaEnv } = await import("@/lib/strava/env");
-        if (!hasStravaConfig()) return back(origin, "/profile?error=Strava%20is%20not%20configured");
+        if (!hasStravaConfig()) return back(popupMode, origin, "/profile?error=Strava%20is%20not%20configured");
 
         const { adminDb, verifyState, refreshAthleteScoreAdmin } = await import("@/lib/strava/strava.server");
         const { importStravaPrs } = await import("@/lib/strava/import");
         const { encryptToken } = await import("@/lib/strava/token-crypto.server");
         const code = url.searchParams.get("code");
         const userId = verifyState(url.searchParams.get("state") ?? "");
-        if (!code || !userId) return back(origin, "/profile?error=Strava%20auth%20failed");
+        if (!code || !userId) return back(popupMode, origin, "/profile?error=Strava%20auth%20failed");
 
         const { clientId, clientSecret, apiBase } = stravaEnv();
         const tokenRes = await fetch("https://www.strava.com/oauth/token", {
@@ -46,7 +44,7 @@ export const Route = createFileRoute("/api/public/strava/callback")({
         };
         if (!tokenRes.ok || !tokenJson.access_token || !tokenJson.refresh_token || !tokenJson.expires_at || !tokenJson.athlete?.id) {
           console.error(`strava token exchange failed [${tokenRes.status}]`, tokenJson.message || tokenJson);
-          return back(origin, "/profile?error=Strava%20token%20exchange%20failed");
+          return back(popupMode, origin, "/profile?error=Strava%20token%20exchange%20failed");
         }
 
         const db = await adminDb();
@@ -60,7 +58,7 @@ export const Route = createFileRoute("/api/public/strava/callback")({
         });
         if (error) {
           console.error("strava connection save failed", error);
-          return back(origin, "/profile?error=Could%20not%20save%20Strava");
+          return back(popupMode, origin, "/profile?error=Could%20not%20save%20Strava");
         }
 
         try {
@@ -75,7 +73,7 @@ export const Route = createFileRoute("/api/public/strava/callback")({
           profile && profile.onboarding_completed_at === null
             ? "/onboarding?strava=connected"
             : "/profile/settings/strava?strava=connected";
-        return back(origin, dest);
+        return back(popupMode, origin, dest);
       },
     },
   },
