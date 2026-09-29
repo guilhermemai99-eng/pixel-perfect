@@ -18,6 +18,7 @@ import {
   normalizeLocationQuery,
   type JoinableRun,
 } from "@/lib/runs";
+import { loadJoinedRunIds } from "@/lib/joined-runs";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { createCtaLabel } from "@/lib/voice";
@@ -112,6 +113,8 @@ export default async function DiscoverPage({
   }
   const peoplePreview = matches.slice(0, 3);
 
+  const joinedIds = await loadJoinedRunIds(runPreview.map((i) => i.run.id));
+
   return (
     <>
       <PageHeader variant="title" title="Discover" />
@@ -163,6 +166,7 @@ export default async function DiscoverPage({
                 demo={useDemo}
                 index={index}
                 compact
+                joined={joinedIds.has(item.run.id)}
               />
             ))}
           </div>

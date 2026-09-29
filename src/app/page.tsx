@@ -5,6 +5,7 @@ import { PageHeader } from "@/app/components/page-header";
 import { RunCard } from "@/app/components/run-card";
 import { SectionHeader } from "@/app/components/section-header";
 import { loadFriendRuns } from "@/lib/data/friend-runs";
+import { loadJoinedRunIds } from "@/lib/joined-runs";
 import { createCtaLabel } from "@/lib/voice";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,8 @@ export default async function HomePage() {
       : items.length === 1
         ? `${items[0]!.friendNames[0] ?? "Someone you follow"} is running soon.`
         : `${items.length} runs from people you follow.`;
+
+  const joinedIds = await loadJoinedRunIds(preview.map((i) => i.run.id));
 
   return (
     <>
@@ -75,6 +78,7 @@ export default async function HomePage() {
                   faces={item.faces}
                   index={index}
                   compact
+                  joined={joinedIds.has(item.run.id)}
                 />
               </article>
             ))}
