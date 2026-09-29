@@ -20,6 +20,7 @@ export default async function StravaSettingsPage() {
       <StravaPanel
         connected={Boolean(data)}
         configured={status.configured}
+        canReadActivities={data?.canReadActivities ?? false}
       />
       {data ? (
         <section className="identity-panel">

@@ -14,10 +14,20 @@ export const getStravaStatus = createServerFn({ method: "GET" })
       .select("athlete_id, updated_at, scopes")
       .eq("user_id", context.userId)
       .maybeSingle();
+    const scopes = data ? ((data.scopes as string | null) ?? null) : null;
     return {
       configured: hasStravaConfig(),
       connection: data
-        ? { athlete_id: Number(data.athlete_id), updated_at: String(data.updated_at), scopes: (data.scopes as string | null) ?? null }
+        ? {
+            athlete_id: Number(data.athlete_id),
+            updated_at: String(data.updated_at),
+            scopes,
+            canReadActivities: Boolean(
+              scopes?.split(",").some((scope) =>
+                ["activity:read", "activity:read_all"].includes(scope.trim()),
+              ),
+            ),
+          }
         : null,
     };
   });
@@ -38,7 +48,8 @@ export const startStravaConnect = createServerFn({ method: "POST" })
     url.searchParams.set("response_type", "code");
     const cbOrigin = new URL(data.origin).hostname === "localhost" ? data.origin : "https://pixel-perfect-view-7937.lovable.app";
     url.searchParams.set("redirect_uri", `${cbOrigin}/api/public/strava/callback${data.popup ? "?popup=1" : ""}`);
-    url.searchParams.set("approval_prompt", "auto");
+    // Always show consent so an existing read-only connection can grant activity access.
+    url.searchParams.set("approval_prompt", "force");
     url.searchParams.set("scope", STRAVA_SCOPES);
     url.searchParams.set("state", signState(context.userId));
     return { url: url.toString(), error: null };
@@ -82,6 +93,10 @@ export const syncStravaFn = createServerFn({ method: "POST" })
       return { error: null };
     } catch (error) {
       console.error("strava sync failed", error);
+      const message = error instanceof Error ? error.message : "";
+      if (message.includes("Strava activities 403")) {
+        return { error: "Strava needs permission to read your activities. Reauthorize the connection below." };
+      }
       return { error: "Could not sync Strava right now." };
     }
   });
