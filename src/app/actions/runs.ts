@@ -53,7 +53,7 @@ export async function createRun(formData: FormData) {
   }
 
   revalidateRunSurfaces(data.id);
-  redirect(`/runs/${data.id}`);
+  redirect(`/runs/${data.id}?created=1`);
 }
 
 export async function updateRun(formData: FormData) {
