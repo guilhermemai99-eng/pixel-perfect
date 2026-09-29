@@ -26,33 +26,48 @@ function matchDistance(meters: number): PrDistance | null {
   return null;
 }
 
+const EFFORT_NAMES: Record<string, PrDistance> = {
+  "5k": "5k",
+  "10k": "10k",
+  "half-marathon": "half",
+  marathon: "marathon",
+};
+
+type BestEffort = { name?: string; elapsed_time?: number; moving_time?: number };
+
 export async function importStravaPrs(
   supabase: StravaDb,
   userId: string,
   opts: { accessToken: string; apiBase: string },
 ) {
-  const res = await fetch(
-    `${opts.apiBase}/athlete/activities?per_page=50&page=1`,
-    {
-      headers: { Authorization: `Bearer ${opts.accessToken}` },
-    },
-  );
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`Strava activities ${res.status} ${body.slice(0, 300)}`);
+  const headers = { Authorization: `Bearer ${opts.accessToken}` };
+  const activities: StravaActivity[] = [];
+  for (let page = 1; page <= 4; page++) {
+    const res = await fetch(`${opts.apiBase}/athlete/activities?per_page=100&page=${page}`, { headers });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(`Strava activities ${res.status} ${body.slice(0, 300)}`);
+    }
+    const batch = (await res.json()) as StravaActivity[];
+    activities.push(...batch);
+    if (batch.length < 100) break;
   }
-  const activities = (await res.json()) as StravaActivity[];
-  const best = new Map<PrDistance, { time: number; id: number; date?: string }>();
 
+  const best = new Map<PrDistance, { time: number; id: number; date?: string }>();
+  const consider = (key: PrDistance, time: number, id: number, date?: string) => {
+    const prev = best.get(key);
+    if (!prev || time < prev.time) best.set(key, { time, id, date });
+  };
+
+  const runs: StravaActivity[] = [];
   for (const activity of activities) {
     const sport = (activity.sport_type || activity.type || "").toLowerCase();
-    if (sport !== "run" && sport !== "trailrun" && sport !== "virtualrun") {
-      continue;
-    }
+    if (sport !== "run" && sport !== "trailrun" && sport !== "virtualrun") continue;
     if (activity.private) continue;
     const distance = Number(activity.distance ?? 0);
     const moving = Number(activity.moving_time ?? 0);
     if (!distance || !moving) continue;
+    runs.push(activity);
 
     await supabase.from("strava_activities").upsert({
       id: activity.id,
@@ -66,14 +81,26 @@ export async function importStravaPrs(
     });
 
     const key = matchDistance(distance);
-    if (!key) continue;
-    const prev = best.get(key);
-    if (!prev || moving < prev.time) {
-      best.set(key, {
-        time: moving,
-        id: activity.id,
-        date: activity.start_date?.slice(0, 10),
-      });
+    if (key) consider(key, moving, activity.id, activity.start_date?.slice(0, 10));
+  }
+
+  // Strava's best efforts find the fastest 5K/10K/half/marathon inside longer runs too.
+  const detailed = runs.filter((a) => Number(a.distance) >= 4900).slice(0, 40);
+  for (const activity of detailed) {
+    try {
+      const res = await fetch(`${opts.apiBase}/activities/${activity.id}`, { headers });
+      if (!res.ok) {
+        if (res.status === 429) break;
+        continue;
+      }
+      const detail = (await res.json()) as { best_efforts?: BestEffort[] };
+      for (const effort of detail.best_efforts ?? []) {
+        const key = EFFORT_NAMES[(effort.name ?? "").toLowerCase()];
+        const time = Number(effort.elapsed_time ?? effort.moving_time ?? 0);
+        if (key && time > 0) consider(key, time, activity.id, activity.start_date?.slice(0, 10));
+      }
+    } catch {
+      /* ignore single-activity failures */
     }
   }
 
@@ -92,7 +119,7 @@ export async function importStravaPrs(
         : null;
     if (currentTime !== null && currentTime <= row.time) continue;
 
-    await supabase.from("running_prs").upsert(
+    const { error } = await supabase.from("running_prs").upsert(
       {
         user_id: userId,
         distance_key: distanceKey,
@@ -103,5 +130,6 @@ export async function importStravaPrs(
       },
       { onConflict: "user_id,distance_key" },
     );
+    if (error) console.error("strava pr upsert failed", distanceKey, error.message);
   }
 }
