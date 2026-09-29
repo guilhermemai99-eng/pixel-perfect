@@ -24,9 +24,10 @@ export const getStravaStatus = createServerFn({ method: "GET" })
 
 export const startStravaConnect = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { origin: string }) => {
+  .inputValidator((data: { origin: string; popup?: boolean }) => {
     const url = new URL(data.origin);
-    return { origin: url.origin };
+    if (url.protocol !== "https:" && url.hostname !== "localhost") throw new Error("Invalid origin");
+    return { origin: url.origin, popup: Boolean(data.popup) };
   })
   .handler(async ({ data, context }) => {
     if (!hasStravaConfig()) return { url: null, error: "Strava is not configured." };
@@ -35,7 +36,7 @@ export const startStravaConnect = createServerFn({ method: "POST" })
     const url = new URL("https://www.strava.com/oauth/authorize");
     url.searchParams.set("client_id", clientId);
     url.searchParams.set("response_type", "code");
-    url.searchParams.set("redirect_uri", `${data.origin}/api/public/strava/callback`);
+    url.searchParams.set("redirect_uri", `${data.origin}/api/public/strava/callback${data.popup ? "?popup=1" : ""}`);
     url.searchParams.set("approval_prompt", "auto");
     url.searchParams.set("scope", STRAVA_SCOPES);
     url.searchParams.set("state", signState(context.userId));
@@ -49,11 +50,12 @@ export const disconnectStravaFn = createServerFn({ method: "POST" })
     const db = await adminDb();
     const { data } = await db.from("strava_connections").select("access_token").eq("user_id", context.userId).maybeSingle();
     if (data?.access_token) {
+      const { decryptToken } = await import("@/lib/strava/token-crypto.server");
       try {
         await fetch("https://www.strava.com/oauth/deauthorize", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ access_token: String(data.access_token) }),
+          body: new URLSearchParams({ access_token: decryptToken(String(data.access_token)) }),
         });
       } catch (error) {
         console.error("strava deauthorize failed", error);
