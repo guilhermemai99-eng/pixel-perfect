@@ -23,6 +23,7 @@ export function RunCard({
   demo = false,
   index = 0,
   compact = false,
+  joined = false,
 }: {
   run: JoinableRun;
   faces?: AvatarFace[];
@@ -33,6 +34,8 @@ export function RunCard({
   index?: number;
   /** Compact card for progressive lists — less copy, still tappable. */
   compact?: boolean;
+  /** The signed-in user is already going. */
+  joined?: boolean;
 }) {
   const place = publicRunPlace(run);
   const stackFaces = faces ?? [];
@@ -44,12 +47,13 @@ export function RunCard({
 
   return (
     <article
-      className={compact ? "run-card run-card-compact" : "run-card"}
+      className={`${compact ? "run-card run-card-compact" : "run-card"}${joined ? " is-joined" : ""}`}
       style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }}
     >
       <div className="run-card-body">
         <div className="run-card-top">
           <p className="run-card-when">{formatRunDateTime(run.starts_at)}</p>
+          {joined ? <span className="run-chip run-chip-joined">You&apos;re in ✓</span> : null}
           {vibe ? <span className="run-chip">{vibe}</span> : null}
           {demo ? <span className="run-chip run-chip-demo">Demo</span> : null}
         </div>
@@ -124,7 +128,7 @@ export function RunCard({
             {social ? <p className="run-card-going">{social}</p> : null}
           </div>
           <Link className="btn primary run-card-cta" href={target}>
-            {label}
+            {joined ? "View" : label}
           </Link>
         </div>
       </div>
