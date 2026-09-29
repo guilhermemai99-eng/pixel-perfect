@@ -2291,3 +2291,19 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 .privacy-card.is-on .privacy-card-icon { transform: rotate(180deg) scale(1.1); }
 .privacy-card:active { transform: scale(0.97); box-shadow: none; }
 .privacy-card:focus-visible { outline: 3px solid var(--color-border); outline-offset: 2px; }
+
+/* ---------- Branded loading / empty / success ---------- */
+.pulse-line { width: 120px; height: 24px; }
+.pulse-line polyline { fill: none; stroke: var(--color-border); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 160; stroke-dashoffset: 160; animation: pulse-draw 1.4s ease-in-out infinite; }
+@keyframes pulse-draw { 0% { stroke-dashoffset: 160; } 60%,100% { stroke-dashoffset: 0; opacity: 0.2; } }
+.skeleton-stack { display: grid; gap: 10px; width: 100%; }
+.skeleton-card { display: grid; gap: 8px; padding: 16px; border: var(--stroke) solid var(--color-border); opacity: 0.55; animation: skel-breathe 1.4s ease-in-out infinite; }
+.skeleton-card span { display: block; background: rgba(0,0,0,0.1); height: 12px; }
+.skeleton-card .skeleton-km { height: 44px; width: 40%; }
+.skeleton-card .short { width: 55%; }
+@keyframes skel-breathe { 50% { opacity: 0.25; } }
+.empty-state h2 { font-size: clamp(34px, 10vw, 48px); letter-spacing: -0.04em; line-height: 0.9; }
+.empty-state .empty-mark { animation: pulse-draw-in 600ms var(--ease-spring, ease) both; }
+@keyframes pulse-draw-in { from { opacity: 0; letter-spacing: 0.6em; } to { opacity: 1; } }
+.success-chip { display: inline-block; justify-self: start; padding: 8px 12px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .pulse-line polyline, .skeleton-card, .empty-state .empty-mark { animation: none; stroke-dashoffset: 0; } }
