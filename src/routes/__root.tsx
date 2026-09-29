@@ -7,6 +7,17 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
+
+/** Re-keys on path change so each page enters with the PULSE page transition. */
+function PageStage({ children }: { children: ReactNode }) {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return (
+    <div key={path} className="page-stage">
+      {children}
+    </div>
+  );
+}
 
 import appCss from "../app/globals.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -148,7 +159,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="shell">
-        <Outlet />
+        <PageStage>
+          <Outlet />
+        </PageStage>
       </div>
       <BottomNav face={face} />
     </QueryClientProvider>
