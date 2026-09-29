@@ -139,9 +139,11 @@ export function PrEditor({
 export function StravaPanel({
   connected,
   configured,
+  canReadActivities,
 }: {
   connected: boolean;
   configured: boolean;
+  canReadActivities: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -180,24 +182,35 @@ export function StravaPanel({
         leave the server.
       </p>
       {connected ? (
-        <div className="form-actions">
-          <button
-            className="btn primary"
-            type="button"
-            disabled={pending}
-            onClick={sync}
-          >
-            Sync now
-          </button>
-          <button
-            className="btn"
-            type="button"
-            disabled={pending}
-            onClick={disconnect}
-          >
-            Disconnect Strava
-          </button>
-        </div>
+        <>
+          {!canReadActivities ? (
+            <p className="form-error">
+              Allow activity access to import your runs.
+            </p>
+          ) : null}
+          <div className="form-actions">
+            {canReadActivities ? (
+              <button
+                className="btn primary"
+                type="button"
+                disabled={pending}
+                onClick={sync}
+              >
+                Sync now
+              </button>
+            ) : (
+              <StravaConnectButton label="Reauthorize Strava" />
+            )}
+            <button
+              className="btn"
+              type="button"
+              disabled={pending}
+              onClick={disconnect}
+            >
+              Disconnect Strava
+            </button>
+          </div>
+        </>
       ) : configured ? (
         <StravaConnectButton />
       ) : (
