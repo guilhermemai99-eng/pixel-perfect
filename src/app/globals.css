@@ -2307,3 +2307,8 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 @keyframes pulse-draw-in { from { opacity: 0; letter-spacing: 0.6em; } to { opacity: 1; } }
 .success-chip { display: inline-block; justify-self: start; padding: 8px 12px; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .pulse-line polyline, .skeleton-card, .empty-state .empty-mark { animation: none; stroke-dashoffset: 0; } }
+
+/* ---------- Run card → run detail morph ---------- */
+::view-transition-group(*) { animation-duration: 340ms; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
