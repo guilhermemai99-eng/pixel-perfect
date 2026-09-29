@@ -1,0 +1,84 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { STRAVA_SCOPES, hasStravaConfig, stravaEnv } from "@/lib/strava/env";
+
+export const getStravaConfigured = createServerFn({ method: "GET" }).handler(async () => hasStravaConfig());
+
+export const getStravaStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { adminDb } = await import("@/lib/strava/strava.server");
+    const db = await adminDb();
+    const { data } = await db
+      .from("strava_connections")
+      .select("athlete_id, updated_at, scopes")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    return {
+      configured: hasStravaConfig(),
+      connection: data
+        ? { athlete_id: Number(data.athlete_id), updated_at: String(data.updated_at), scopes: (data.scopes as string | null) ?? null }
+        : null,
+    };
+  });
+
+export const startStravaConnect = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { origin: string }) => {
+    const url = new URL(data.origin);
+    return { origin: url.origin };
+  })
+  .handler(async ({ data, context }) => {
+    if (!hasStravaConfig()) return { url: null, error: "Strava is not configured." };
+    const { signState } = await import("@/lib/strava/strava.server");
+    const { clientId } = stravaEnv();
+    const url = new URL("https://www.strava.com/oauth/authorize");
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("redirect_uri", `${data.origin}/api/public/strava/callback`);
+    url.searchParams.set("approval_prompt", "auto");
+    url.searchParams.set("scope", STRAVA_SCOPES);
+    url.searchParams.set("state", signState(context.userId));
+    return { url: url.toString(), error: null };
+  });
+
+export const disconnectStravaFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { adminDb } = await import("@/lib/strava/strava.server");
+    const db = await adminDb();
+    const { data } = await db.from("strava_connections").select("access_token").eq("user_id", context.userId).maybeSingle();
+    if (data?.access_token) {
+      try {
+        await fetch("https://www.strava.com/oauth/deauthorize", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ access_token: String(data.access_token) }),
+        });
+      } catch (error) {
+        console.error("strava deauthorize failed", error);
+      }
+    }
+    await db.from("strava_connections").delete().eq("user_id", context.userId);
+    return { error: null as string | null };
+  });
+
+export const syncStravaFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if (!hasStravaConfig()) return { error: "Strava is not configured." as string | null };
+    const { adminDb, refreshAthleteScoreAdmin } = await import("@/lib/strava/strava.server");
+    const { getValidStravaAccessToken } = await import("@/lib/strava/tokens");
+    const { importStravaPrs } = await import("@/lib/strava/import");
+    const db = await adminDb();
+    const tokens = await getValidStravaAccessToken(db, context.userId);
+    if (!tokens) return { error: "Connect Strava first." };
+    try {
+      await importStravaPrs(db, context.userId, { accessToken: tokens.accessToken, apiBase: stravaEnv().apiBase });
+      await refreshAthleteScoreAdmin(db, context.userId);
+      return { error: null };
+    } catch (error) {
+      console.error("strava sync failed", error);
+      return { error: "Could not sync Strava right now." };
+    }
+  });

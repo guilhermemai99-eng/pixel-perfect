@@ -10,33 +10,442 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiLocationsRouteImport } from './routes/api/locations'
+import { Route as DiscoverIndexRouteImport } from './routes/discover/index'
+import { Route as DiscoverPeopleRouteImport } from './routes/discover/people'
+import { Route as DiscoverRunsRouteImport } from './routes/discover/runs'
+import { Route as HomeFriendsRouteImport } from './routes/home/friends'
+import { Route as ProfileIndexRouteImport } from './routes/profile/index'
+import { Route as ProfileIdentityRouteImport } from './routes/profile/identity'
+import { Route as ProfilePrsRouteImport } from './routes/profile/prs'
+import { Route as ProfileRunsRouteImport } from './routes/profile/runs'
+import { Route as ProfileScoreRouteImport } from './routes/profile/score'
+import { Route as RunsIndexRouteImport } from './routes/runs/index'
+import { Route as RunsAllRouteImport } from './routes/runs/all'
+import { Route as RunsNewRouteImport } from './routes/runs/new'
+import { Route as UHandleRouteImport } from './routes/u/$handle'
+import { Route as ProfileSettingsIndexRouteImport } from './routes/profile/settings/index'
+import { Route as ProfileSettingsAccountRouteImport } from './routes/profile/settings/account'
+import { Route as ProfileSettingsAppearanceRouteImport } from './routes/profile/settings/appearance'
+import { Route as ProfileSettingsPreferencesRouteImport } from './routes/profile/settings/preferences'
+import { Route as ProfileSettingsPrivacyRouteImport } from './routes/profile/settings/privacy'
+import { Route as ProfileSettingsProfileRouteImport } from './routes/profile/settings/profile'
+import { Route as ProfileSettingsSecurityRouteImport } from './routes/profile/settings/security'
+import { Route as ProfileSettingsStravaRouteImport } from './routes/profile/settings/strava'
+import { Route as RunsIdIndexRouteImport } from './routes/runs/$id/index'
+import { Route as RunsIdEditRouteImport } from './routes/runs/$id/edit'
+import { Route as ApiPublicAvatarsSplatRouteImport } from './routes/api/public/avatars/$'
+import { Route as ApiPublicStravaCallbackRouteImport } from './routes/api/public/strava/callback'
+import { Route as ApiPublicStravaWebhookRouteImport } from './routes/api/public/strava/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLocationsRoute = ApiLocationsRouteImport.update({
+  id: '/api/locations',
+  path: '/api/locations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverIndexRoute = DiscoverIndexRouteImport.update({
+  id: '/discover/',
+  path: '/discover/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverPeopleRoute = DiscoverPeopleRouteImport.update({
+  id: '/discover/people',
+  path: '/discover/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRunsRoute = DiscoverRunsRouteImport.update({
+  id: '/discover/runs',
+  path: '/discover/runs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeFriendsRoute = HomeFriendsRouteImport.update({
+  id: '/home/friends',
+  path: '/home/friends',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileIndexRoute = ProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileIdentityRoute = ProfileIdentityRouteImport.update({
+  id: '/profile/identity',
+  path: '/profile/identity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilePrsRoute = ProfilePrsRouteImport.update({
+  id: '/profile/prs',
+  path: '/profile/prs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRunsRoute = ProfileRunsRouteImport.update({
+  id: '/profile/runs',
+  path: '/profile/runs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileScoreRoute = ProfileScoreRouteImport.update({
+  id: '/profile/score',
+  path: '/profile/score',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RunsIndexRoute = RunsIndexRouteImport.update({
+  id: '/runs/',
+  path: '/runs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RunsAllRoute = RunsAllRouteImport.update({
+  id: '/runs/all',
+  path: '/runs/all',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RunsNewRoute = RunsNewRouteImport.update({
+  id: '/runs/new',
+  path: '/runs/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UHandleRoute = UHandleRouteImport.update({
+  id: '/u/$handle',
+  path: '/u/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileSettingsIndexRoute = ProfileSettingsIndexRouteImport.update({
+  id: '/profile/settings/',
+  path: '/profile/settings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileSettingsAccountRoute = ProfileSettingsAccountRouteImport.update({
+  id: '/profile/settings/account',
+  path: '/profile/settings/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileSettingsAppearanceRoute =
+  ProfileSettingsAppearanceRouteImport.update({
+    id: '/profile/settings/appearance',
+    path: '/profile/settings/appearance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ProfileSettingsPreferencesRoute =
+  ProfileSettingsPreferencesRouteImport.update({
+    id: '/profile/settings/preferences',
+    path: '/profile/settings/preferences',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ProfileSettingsPrivacyRoute = ProfileSettingsPrivacyRouteImport.update({
+  id: '/profile/settings/privacy',
+  path: '/profile/settings/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileSettingsProfileRoute = ProfileSettingsProfileRouteImport.update({
+  id: '/profile/settings/profile',
+  path: '/profile/settings/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileSettingsSecurityRoute = ProfileSettingsSecurityRouteImport.update({
+  id: '/profile/settings/security',
+  path: '/profile/settings/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileSettingsStravaRoute = ProfileSettingsStravaRouteImport.update({
+  id: '/profile/settings/strava',
+  path: '/profile/settings/strava',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RunsIdIndexRoute = RunsIdIndexRouteImport.update({
+  id: '/runs/$id/',
+  path: '/runs/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RunsIdEditRoute = RunsIdEditRouteImport.update({
+  id: '/runs/$id/edit',
+  path: '/runs/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAvatarsSplatRoute = ApiPublicAvatarsSplatRouteImport.update({
+  id: '/api/public/avatars/$',
+  path: '/api/public/avatars/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStravaCallbackRoute = ApiPublicStravaCallbackRouteImport.update({
+  id: '/api/public/strava/callback',
+  path: '/api/public/strava/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStravaWebhookRoute = ApiPublicStravaWebhookRouteImport.update({
+  id: '/api/public/strava/webhook',
+  path: '/api/public/strava/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
+  '/signup': typeof SignupRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/locations': typeof ApiLocationsRoute
+  '/discover/people': typeof DiscoverPeopleRoute
+  '/discover/runs': typeof DiscoverRunsRoute
+  '/home/friends': typeof HomeFriendsRoute
+  '/profile/identity': typeof ProfileIdentityRoute
+  '/profile/prs': typeof ProfilePrsRoute
+  '/profile/runs': typeof ProfileRunsRoute
+  '/profile/score': typeof ProfileScoreRoute
+  '/runs/all': typeof RunsAllRoute
+  '/runs/new': typeof RunsNewRoute
+  '/u/$handle': typeof UHandleRoute
+  '/discover/': typeof DiscoverIndexRoute
+  '/profile/': typeof ProfileIndexRoute
+  '/runs/': typeof RunsIndexRoute
+  '/profile/settings/account': typeof ProfileSettingsAccountRoute
+  '/profile/settings/appearance': typeof ProfileSettingsAppearanceRoute
+  '/profile/settings/preferences': typeof ProfileSettingsPreferencesRoute
+  '/profile/settings/privacy': typeof ProfileSettingsPrivacyRoute
+  '/profile/settings/profile': typeof ProfileSettingsProfileRoute
+  '/profile/settings/security': typeof ProfileSettingsSecurityRoute
+  '/profile/settings/strava': typeof ProfileSettingsStravaRoute
+  '/runs/$id/edit': typeof RunsIdEditRoute
+  '/profile/settings/': typeof ProfileSettingsIndexRoute
+  '/runs/$id/': typeof RunsIdIndexRoute
+  '/api/public/avatars/$': typeof ApiPublicAvatarsSplatRoute
+  '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
+  '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
+  '/signup': typeof SignupRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/locations': typeof ApiLocationsRoute
+  '/discover/people': typeof DiscoverPeopleRoute
+  '/discover/runs': typeof DiscoverRunsRoute
+  '/home/friends': typeof HomeFriendsRoute
+  '/profile/identity': typeof ProfileIdentityRoute
+  '/profile/prs': typeof ProfilePrsRoute
+  '/profile/runs': typeof ProfileRunsRoute
+  '/profile/score': typeof ProfileScoreRoute
+  '/runs/all': typeof RunsAllRoute
+  '/runs/new': typeof RunsNewRoute
+  '/u/$handle': typeof UHandleRoute
+  '/discover': typeof DiscoverIndexRoute
+  '/profile': typeof ProfileIndexRoute
+  '/runs': typeof RunsIndexRoute
+  '/profile/settings/account': typeof ProfileSettingsAccountRoute
+  '/profile/settings/appearance': typeof ProfileSettingsAppearanceRoute
+  '/profile/settings/preferences': typeof ProfileSettingsPreferencesRoute
+  '/profile/settings/privacy': typeof ProfileSettingsPrivacyRoute
+  '/profile/settings/profile': typeof ProfileSettingsProfileRoute
+  '/profile/settings/security': typeof ProfileSettingsSecurityRoute
+  '/profile/settings/strava': typeof ProfileSettingsStravaRoute
+  '/runs/$id/edit': typeof RunsIdEditRoute
+  '/profile/settings': typeof ProfileSettingsIndexRoute
+  '/runs/$id': typeof RunsIdIndexRoute
+  '/api/public/avatars/$': typeof ApiPublicAvatarsSplatRoute
+  '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
+  '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
+  '/signup': typeof SignupRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/locations': typeof ApiLocationsRoute
+  '/discover/people': typeof DiscoverPeopleRoute
+  '/discover/runs': typeof DiscoverRunsRoute
+  '/home/friends': typeof HomeFriendsRoute
+  '/profile/identity': typeof ProfileIdentityRoute
+  '/profile/prs': typeof ProfilePrsRoute
+  '/profile/runs': typeof ProfileRunsRoute
+  '/profile/score': typeof ProfileScoreRoute
+  '/runs/all': typeof RunsAllRoute
+  '/runs/new': typeof RunsNewRoute
+  '/u/$handle': typeof UHandleRoute
+  '/discover/': typeof DiscoverIndexRoute
+  '/profile/': typeof ProfileIndexRoute
+  '/runs/': typeof RunsIndexRoute
+  '/profile/settings/account': typeof ProfileSettingsAccountRoute
+  '/profile/settings/appearance': typeof ProfileSettingsAppearanceRoute
+  '/profile/settings/preferences': typeof ProfileSettingsPreferencesRoute
+  '/profile/settings/privacy': typeof ProfileSettingsPrivacyRoute
+  '/profile/settings/profile': typeof ProfileSettingsProfileRoute
+  '/profile/settings/security': typeof ProfileSettingsSecurityRoute
+  '/profile/settings/strava': typeof ProfileSettingsStravaRoute
+  '/runs/$id/edit': typeof RunsIdEditRoute
+  '/profile/settings/': typeof ProfileSettingsIndexRoute
+  '/runs/$id/': typeof RunsIdIndexRoute
+  '/api/public/avatars/$': typeof ApiPublicAvatarsSplatRoute
+  '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
+  '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/onboarding'
+    | '/signup'
+    | '/api/health'
+    | '/api/locations'
+    | '/discover/people'
+    | '/discover/runs'
+    | '/home/friends'
+    | '/profile/identity'
+    | '/profile/prs'
+    | '/profile/runs'
+    | '/profile/score'
+    | '/runs/all'
+    | '/runs/new'
+    | '/u/$handle'
+    | '/discover/'
+    | '/profile/'
+    | '/runs/'
+    | '/profile/settings/account'
+    | '/profile/settings/appearance'
+    | '/profile/settings/preferences'
+    | '/profile/settings/privacy'
+    | '/profile/settings/profile'
+    | '/profile/settings/security'
+    | '/profile/settings/strava'
+    | '/runs/$id/edit'
+    | '/profile/settings/'
+    | '/runs/$id/'
+    | '/api/public/avatars/$'
+    | '/api/public/strava/callback'
+    | '/api/public/strava/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/onboarding'
+    | '/signup'
+    | '/api/health'
+    | '/api/locations'
+    | '/discover/people'
+    | '/discover/runs'
+    | '/home/friends'
+    | '/profile/identity'
+    | '/profile/prs'
+    | '/profile/runs'
+    | '/profile/score'
+    | '/runs/all'
+    | '/runs/new'
+    | '/u/$handle'
+    | '/discover'
+    | '/profile'
+    | '/runs'
+    | '/profile/settings/account'
+    | '/profile/settings/appearance'
+    | '/profile/settings/preferences'
+    | '/profile/settings/privacy'
+    | '/profile/settings/profile'
+    | '/profile/settings/security'
+    | '/profile/settings/strava'
+    | '/runs/$id/edit'
+    | '/profile/settings'
+    | '/runs/$id'
+    | '/api/public/avatars/$'
+    | '/api/public/strava/callback'
+    | '/api/public/strava/webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/login'
+    | '/onboarding'
+    | '/signup'
+    | '/api/health'
+    | '/api/locations'
+    | '/discover/people'
+    | '/discover/runs'
+    | '/home/friends'
+    | '/profile/identity'
+    | '/profile/prs'
+    | '/profile/runs'
+    | '/profile/score'
+    | '/runs/all'
+    | '/runs/new'
+    | '/u/$handle'
+    | '/discover/'
+    | '/profile/'
+    | '/runs/'
+    | '/profile/settings/account'
+    | '/profile/settings/appearance'
+    | '/profile/settings/preferences'
+    | '/profile/settings/privacy'
+    | '/profile/settings/profile'
+    | '/profile/settings/security'
+    | '/profile/settings/strava'
+    | '/runs/$id/edit'
+    | '/profile/settings/'
+    | '/runs/$id/'
+    | '/api/public/avatars/$'
+    | '/api/public/strava/callback'
+    | '/api/public/strava/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LoginRoute: typeof LoginRoute
+  OnboardingRoute: typeof OnboardingRoute
+  SignupRoute: typeof SignupRoute
+  ApiHealthRoute: typeof ApiHealthRoute
+  ApiLocationsRoute: typeof ApiLocationsRoute
+  DiscoverPeopleRoute: typeof DiscoverPeopleRoute
+  DiscoverRunsRoute: typeof DiscoverRunsRoute
+  HomeFriendsRoute: typeof HomeFriendsRoute
+  ProfileIdentityRoute: typeof ProfileIdentityRoute
+  ProfilePrsRoute: typeof ProfilePrsRoute
+  ProfileRunsRoute: typeof ProfileRunsRoute
+  ProfileScoreRoute: typeof ProfileScoreRoute
+  RunsAllRoute: typeof RunsAllRoute
+  RunsNewRoute: typeof RunsNewRoute
+  UHandleRoute: typeof UHandleRoute
+  DiscoverIndexRoute: typeof DiscoverIndexRoute
+  ProfileIndexRoute: typeof ProfileIndexRoute
+  RunsIndexRoute: typeof RunsIndexRoute
+  ProfileSettingsAccountRoute: typeof ProfileSettingsAccountRoute
+  ProfileSettingsAppearanceRoute: typeof ProfileSettingsAppearanceRoute
+  ProfileSettingsPreferencesRoute: typeof ProfileSettingsPreferencesRoute
+  ProfileSettingsPrivacyRoute: typeof ProfileSettingsPrivacyRoute
+  ProfileSettingsProfileRoute: typeof ProfileSettingsProfileRoute
+  ProfileSettingsSecurityRoute: typeof ProfileSettingsSecurityRoute
+  ProfileSettingsStravaRoute: typeof ProfileSettingsStravaRoute
+  RunsIdEditRoute: typeof RunsIdEditRoute
+  ProfileSettingsIndexRoute: typeof ProfileSettingsIndexRoute
+  RunsIdIndexRoute: typeof RunsIdIndexRoute
+  ApiPublicAvatarsSplatRoute: typeof ApiPublicAvatarsSplatRoute
+  ApiPublicStravaCallbackRoute: typeof ApiPublicStravaCallbackRoute
+  ApiPublicStravaWebhookRoute: typeof ApiPublicStravaWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +457,259 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/locations': {
+      id: '/api/locations'
+      path: '/api/locations'
+      fullPath: '/api/locations'
+      preLoaderRoute: typeof ApiLocationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/': {
+      id: '/discover/'
+      path: '/discover'
+      fullPath: '/discover/'
+      preLoaderRoute: typeof DiscoverIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/people': {
+      id: '/discover/people'
+      path: '/discover/people'
+      fullPath: '/discover/people'
+      preLoaderRoute: typeof DiscoverPeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/runs': {
+      id: '/discover/runs'
+      path: '/discover/runs'
+      fullPath: '/discover/runs'
+      preLoaderRoute: typeof DiscoverRunsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home/friends': {
+      id: '/home/friends'
+      path: '/home/friends'
+      fullPath: '/home/friends'
+      preLoaderRoute: typeof HomeFriendsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/': {
+      id: '/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof ProfileIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/identity': {
+      id: '/profile/identity'
+      path: '/profile/identity'
+      fullPath: '/profile/identity'
+      preLoaderRoute: typeof ProfileIdentityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/prs': {
+      id: '/profile/prs'
+      path: '/profile/prs'
+      fullPath: '/profile/prs'
+      preLoaderRoute: typeof ProfilePrsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/runs': {
+      id: '/profile/runs'
+      path: '/profile/runs'
+      fullPath: '/profile/runs'
+      preLoaderRoute: typeof ProfileRunsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/score': {
+      id: '/profile/score'
+      path: '/profile/score'
+      fullPath: '/profile/score'
+      preLoaderRoute: typeof ProfileScoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/runs/': {
+      id: '/runs/'
+      path: '/runs'
+      fullPath: '/runs/'
+      preLoaderRoute: typeof RunsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/runs/all': {
+      id: '/runs/all'
+      path: '/runs/all'
+      fullPath: '/runs/all'
+      preLoaderRoute: typeof RunsAllRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/runs/new': {
+      id: '/runs/new'
+      path: '/runs/new'
+      fullPath: '/runs/new'
+      preLoaderRoute: typeof RunsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$handle': {
+      id: '/u/$handle'
+      path: '/u/$handle'
+      fullPath: '/u/$handle'
+      preLoaderRoute: typeof UHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/settings/': {
+      id: '/profile/settings/'
+      path: '/profile/settings'
+      fullPath: '/profile/settings/'
+      preLoaderRoute: typeof ProfileSettingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/settings/account': {
+      id: '/profile/settings/account'
+      path: '/profile/settings/account'
+      fullPath: '/profile/settings/account'
+      preLoaderRoute: typeof ProfileSettingsAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/settings/appearance': {
+      id: '/profile/settings/appearance'
+      path: '/profile/settings/appearance'
+      fullPath: '/profile/settings/appearance'
+      preLoaderRoute: typeof ProfileSettingsAppearanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/settings/preferences': {
+      id: '/profile/settings/preferences'
+      path: '/profile/settings/preferences'
+      fullPath: '/profile/settings/preferences'
+      preLoaderRoute: typeof ProfileSettingsPreferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/settings/privacy': {
+      id: '/profile/settings/privacy'
+      path: '/profile/settings/privacy'
+      fullPath: '/profile/settings/privacy'
+      preLoaderRoute: typeof ProfileSettingsPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/settings/profile': {
+      id: '/profile/settings/profile'
+      path: '/profile/settings/profile'
+      fullPath: '/profile/settings/profile'
+      preLoaderRoute: typeof ProfileSettingsProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/settings/security': {
+      id: '/profile/settings/security'
+      path: '/profile/settings/security'
+      fullPath: '/profile/settings/security'
+      preLoaderRoute: typeof ProfileSettingsSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/settings/strava': {
+      id: '/profile/settings/strava'
+      path: '/profile/settings/strava'
+      fullPath: '/profile/settings/strava'
+      preLoaderRoute: typeof ProfileSettingsStravaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/runs/$id/': {
+      id: '/runs/$id/'
+      path: '/runs/$id'
+      fullPath: '/runs/$id/'
+      preLoaderRoute: typeof RunsIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/runs/$id/edit': {
+      id: '/runs/$id/edit'
+      path: '/runs/$id/edit'
+      fullPath: '/runs/$id/edit'
+      preLoaderRoute: typeof RunsIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/avatars/$': {
+      id: '/api/public/avatars/$'
+      path: '/api/public/avatars/$'
+      fullPath: '/api/public/avatars/$'
+      preLoaderRoute: typeof ApiPublicAvatarsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/strava/callback': {
+      id: '/api/public/strava/callback'
+      path: '/api/public/strava/callback'
+      fullPath: '/api/public/strava/callback'
+      preLoaderRoute: typeof ApiPublicStravaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/strava/webhook': {
+      id: '/api/public/strava/webhook'
+      path: '/api/public/strava/webhook'
+      fullPath: '/api/public/strava/webhook'
+      preLoaderRoute: typeof ApiPublicStravaWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LoginRoute: LoginRoute,
+  OnboardingRoute: OnboardingRoute,
+  SignupRoute: SignupRoute,
+  ApiHealthRoute: ApiHealthRoute,
+  ApiLocationsRoute: ApiLocationsRoute,
+  DiscoverPeopleRoute: DiscoverPeopleRoute,
+  DiscoverRunsRoute: DiscoverRunsRoute,
+  HomeFriendsRoute: HomeFriendsRoute,
+  ProfileIdentityRoute: ProfileIdentityRoute,
+  ProfilePrsRoute: ProfilePrsRoute,
+  ProfileRunsRoute: ProfileRunsRoute,
+  ProfileScoreRoute: ProfileScoreRoute,
+  RunsAllRoute: RunsAllRoute,
+  RunsNewRoute: RunsNewRoute,
+  UHandleRoute: UHandleRoute,
+  DiscoverIndexRoute: DiscoverIndexRoute,
+  ProfileIndexRoute: ProfileIndexRoute,
+  RunsIndexRoute: RunsIndexRoute,
+  ProfileSettingsAccountRoute: ProfileSettingsAccountRoute,
+  ProfileSettingsAppearanceRoute: ProfileSettingsAppearanceRoute,
+  ProfileSettingsPreferencesRoute: ProfileSettingsPreferencesRoute,
+  ProfileSettingsPrivacyRoute: ProfileSettingsPrivacyRoute,
+  ProfileSettingsProfileRoute: ProfileSettingsProfileRoute,
+  ProfileSettingsSecurityRoute: ProfileSettingsSecurityRoute,
+  ProfileSettingsStravaRoute: ProfileSettingsStravaRoute,
+  RunsIdEditRoute: RunsIdEditRoute,
+  ProfileSettingsIndexRoute: ProfileSettingsIndexRoute,
+  RunsIdIndexRoute: RunsIdIndexRoute,
+  ApiPublicAvatarsSplatRoute: ApiPublicAvatarsSplatRoute,
+  ApiPublicStravaCallbackRoute: ApiPublicStravaCallbackRoute,
+  ApiPublicStravaWebhookRoute: ApiPublicStravaWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
