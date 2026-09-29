@@ -9,10 +9,8 @@ import { useRefreshVersion } from "./refresh";
 import { navPush, navReplace } from "./navigate";
 import { isNotFoundSignal, isRedirectSignal } from "./signals";
 
-type PageFn = (props: {
-  params: Promise<Record<string, string>>;
-  searchParams: Promise<Record<string, string>>;
-}) => ReactNode | Promise<ReactNode>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PageFn = (props: any) => ReactNode | Promise<ReactNode>;
 
 /** Page protection rules carried over from PULSE's original request gate. */
 async function routeGate(path: string, searchStr: string): Promise<string | null> {
