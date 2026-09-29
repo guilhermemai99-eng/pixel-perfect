@@ -6,7 +6,7 @@ function back(popupMode: boolean, origin: string, path: string) {
   const ok = path.includes("strava=connected");
   const payload = JSON.stringify({ type: "pulse-strava", ok, target });
   const html = `<!doctype html><meta charset="utf-8"><title>Strava</title><body style="font-family:sans-serif;padding:24px">${ok ? "Connected. You can close this window." : "Could not connect Strava."}<script>
-try{if(window.opener){window.opener.postMessage(${payload},${JSON.stringify(origin)});window.close();}else{location.replace(${JSON.stringify(target)});}}catch(e){location.replace(${JSON.stringify(target)});}
+try{if(window.opener){window.opener.postMessage(${payload},"*");window.close();}else{location.replace(${JSON.stringify(target)});}}catch(e){location.replace(${JSON.stringify(target)});}
 </script>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
