@@ -2262,3 +2262,17 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 .create-nav .btn.primary { width: 100%; }
 .run-ready { margin: 0 var(--page-x) 12px; padding: 14px 16px; background: var(--color-bg-accent); border: var(--stroke) solid var(--color-border); box-shadow: 4px 4px 0 var(--color-border); font-family: var(--font-stat); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; animation: pulse-rise var(--dur-med, 200ms) var(--ease-out, ease-out) both; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Onboarding: one story ---------- */
+.onboarding { min-height: calc(100dvh - env(safe-area-inset-top, 0px)); grid-template-rows: auto auto 1fr auto; }
+.onboarding-progress { height: 8px; }
+.onboarding-panel { animation: onb-in 320ms var(--ease-out, cubic-bezier(.2,.8,.2,1)) both; }
+.onboarding-panel h1 { font-size: clamp(40px, 12vw, 60px); letter-spacing: -0.04em; line-height: 0.88; max-width: 11ch; }
+@keyframes onb-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+.onboarding .choice-grid .btn, .onboarding .tag-row .btn { min-height: 52px; transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease; }
+.onboarding .choice-grid .btn.primary, .onboarding .tag-row .btn.primary {
+  transform: translate(-3px, -3px); box-shadow: 4px 4px 0 var(--color-border);
+}
+.onboarding .choice-grid .btn:active, .onboarding .tag-row .btn:active { transform: scale(0.97); box-shadow: none; }
+.onboarding-nav { position: sticky; bottom: env(safe-area-inset-bottom, 0px); background: var(--color-bg-canvas); padding-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .onboarding-panel, .create-step { animation: none; } }
