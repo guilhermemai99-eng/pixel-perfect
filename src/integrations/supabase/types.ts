@@ -14,16 +14,408 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      follows: {
+        Row: {
+          created_at: string
+          followee_id: string
+          follower_id: string
+          responded_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          followee_id: string
+          follower_id: string
+          responded_at?: string | null
+          status: string
+        }
+        Update: {
+          created_at?: string
+          followee_id?: string
+          follower_id?: string
+          responded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follows_followee_id_fkey"
+            columns: ["followee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follows_follower_id_fkey"
+            columns: ["follower_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          athlete_score: number | null
+          athlete_score_updated_at: string | null
+          avatar_path: string | null
+          bio: string | null
+          created_at: string
+          display_name: string
+          experience_band: string | null
+          handle: string
+          id: string
+          is_public: boolean
+          location_name: string | null
+          onboarding_completed_at: string | null
+          onboarding_step: string | null
+          running_tags: string[]
+          typical_distance: string | null
+          typical_pace_seconds: number | null
+          updated_at: string
+        }
+        Insert: {
+          athlete_score?: number | null
+          athlete_score_updated_at?: string | null
+          avatar_path?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name: string
+          experience_band?: string | null
+          handle: string
+          id: string
+          is_public?: boolean
+          location_name?: string | null
+          onboarding_completed_at?: string | null
+          onboarding_step?: string | null
+          running_tags?: string[]
+          typical_distance?: string | null
+          typical_pace_seconds?: number | null
+          updated_at?: string
+        }
+        Update: {
+          athlete_score?: number | null
+          athlete_score_updated_at?: string | null
+          avatar_path?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          experience_band?: string | null
+          handle?: string
+          id?: string
+          is_public?: boolean
+          location_name?: string | null
+          onboarding_completed_at?: string | null
+          onboarding_step?: string | null
+          running_tags?: string[]
+          typical_distance?: string | null
+          typical_pace_seconds?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      running_prs: {
+        Row: {
+          created_at: string
+          distance_key: string
+          id: string
+          recorded_at: string | null
+          source: string
+          strava_activity_id: number | null
+          time_seconds: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          distance_key: string
+          id?: string
+          recorded_at?: string | null
+          source: string
+          strava_activity_id?: number | null
+          time_seconds: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          distance_key?: string
+          id?: string
+          recorded_at?: string | null
+          source?: string
+          strava_activity_id?: number | null
+          time_seconds?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "running_prs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_run_participants: {
+        Row: {
+          responded_at: string
+          rsvp_status: Database["public"]["Enums"]["rsvp_status"]
+          social_run_id: string
+          user_id: string
+        }
+        Insert: {
+          responded_at?: string
+          rsvp_status: Database["public"]["Enums"]["rsvp_status"]
+          social_run_id: string
+          user_id: string
+        }
+        Update: {
+          responded_at?: string
+          rsvp_status?: Database["public"]["Enums"]["rsvp_status"]
+          social_run_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_run_participants_social_run_id_fkey"
+            columns: ["social_run_id"]
+            isOneToOne: false
+            referencedRelation: "social_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_run_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_runs: {
+        Row: {
+          country: string | null
+          created_at: string
+          description: string | null
+          distance_m: number
+          district: string | null
+          going_count: number
+          host_id: string
+          id: string
+          latitude: number | null
+          location_name: string
+          location_type:
+            | Database["public"]["Enums"]["social_run_location_type"]
+            | null
+          longitude: number | null
+          meeting_point: string
+          municipality: string | null
+          organizer_name: string
+          pace_max_seconds_per_km: number
+          pace_min_seconds_per_km: number
+          starts_at: string
+          status: Database["public"]["Enums"]["social_run_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          distance_m: number
+          district?: string | null
+          going_count?: number
+          host_id: string
+          id?: string
+          latitude?: number | null
+          location_name: string
+          location_type?:
+            | Database["public"]["Enums"]["social_run_location_type"]
+            | null
+          longitude?: number | null
+          meeting_point: string
+          municipality?: string | null
+          organizer_name?: string
+          pace_max_seconds_per_km: number
+          pace_min_seconds_per_km: number
+          starts_at: string
+          status?: Database["public"]["Enums"]["social_run_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          distance_m?: number
+          district?: string | null
+          going_count?: number
+          host_id?: string
+          id?: string
+          latitude?: number | null
+          location_name?: string
+          location_type?:
+            | Database["public"]["Enums"]["social_run_location_type"]
+            | null
+          longitude?: number | null
+          meeting_point?: string
+          municipality?: string | null
+          organizer_name?: string
+          pace_max_seconds_per_km?: number
+          pace_min_seconds_per_km?: number
+          starts_at?: string
+          status?: Database["public"]["Enums"]["social_run_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_runs_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strava_activities: {
+        Row: {
+          created_at: string
+          distance_m: number | null
+          id: number
+          moving_time_s: number | null
+          name: string | null
+          private: boolean
+          raw_summary: Json | null
+          sport_type: string | null
+          start_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          distance_m?: number | null
+          id: number
+          moving_time_s?: number | null
+          name?: string | null
+          private?: boolean
+          raw_summary?: Json | null
+          sport_type?: string | null
+          start_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          distance_m?: number | null
+          id?: number
+          moving_time_s?: number | null
+          name?: string | null
+          private?: boolean
+          raw_summary?: Json | null
+          sport_type?: string | null
+          start_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strava_activities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strava_connections: {
+        Row: {
+          access_token: string
+          athlete_id: number
+          created_at: string
+          expires_at: string
+          refresh_token: string
+          scopes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          athlete_id: number
+          created_at?: string
+          expires_at: string
+          refresh_token: string
+          scopes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          athlete_id?: number
+          created_at?: string
+          expires_at?: string
+          refresh_token?: string
+          scopes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strava_connections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_join_social_run: {
+        Args: { run: Database["public"]["Tables"]["social_runs"]["Row"] }
+        Returns: boolean
+      }
+      going_faces_for_run: {
+        Args: { run_id: string }
+        Returns: {
+          avatar_path: string
+          display_name: string
+          handle: string
+          is_host: boolean
+          user_id: string
+        }[]
+      }
+      going_faces_for_runs: {
+        Args: { face_limit?: number; run_ids: string[] }
+        Returns: {
+          avatar_path: string
+          display_name: string
+          handle: string
+          social_run_id: string
+          user_id: string
+        }[]
+      }
+      is_following: { Args: { target: string }; Returns: boolean }
+      is_run_host: { Args: { run_id: string }; Returns: boolean }
+      is_run_participant: { Args: { run_id: string }; Returns: boolean }
+      strava_status: {
+        Args: never
+        Returns: {
+          athlete_id: number
+          connected: boolean
+          scopes: string
+          updated_at: string
+        }[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      rsvp_status: "going" | "not_going"
+      social_run_location_type: "gps" | "selected"
+      social_run_status: "scheduled" | "cancelled" | "completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +542,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      rsvp_status: ["going", "not_going"],
+      social_run_location_type: ["gps", "selected"],
+      social_run_status: ["scheduled", "cancelled", "completed"],
+    },
   },
 } as const
