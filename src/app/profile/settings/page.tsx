@@ -1,3 +1,4 @@
+import { SignOutButton } from "@/app/components/auth-forms";
 import Link from "next/link";
 import { PageHeader } from "@/app/components/page-header";
 import { requireUser } from "@/lib/auth";
@@ -35,11 +36,9 @@ export default async function SettingsPage() {
           </Link>
         ))}
       </nav>
-      <form className="profile-actions" action="/api/auth/sign-out" method="post">
-        <button className="btn" type="submit">
-          Log out
-        </button>
-      </form>
+      <div className="profile-actions">
+        <SignOutButton className="btn" />
+      </div>
     </>
   );
 }
