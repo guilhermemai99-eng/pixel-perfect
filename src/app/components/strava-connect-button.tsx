@@ -38,8 +38,9 @@ export function StravaConnectButton({ className = "btn primary", label = "Connec
       });
       if (!outcome) {
         setError("Strava window was closed before connecting.");
-      } else if (outcome.target.startsWith(window.location.origin)) {
-        window.location.href = outcome.target;
+      } else {
+        const t = new URL(outcome.target);
+        window.location.href = t.pathname + t.search;
         return;
       }
     } catch {
