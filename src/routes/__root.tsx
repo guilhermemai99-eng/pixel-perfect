@@ -1,38 +1,21 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-import appCss from "../styles.css?url";
+import appCss from "../app/globals.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-
-function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { BottomNav, type NavFace } from "@/app/bottom-nav";
+import NotFound from "@/app/not-found";
+import { db } from "@/lib/supabase/server";
+import { registerNavigator } from "@/shims/navigate";
+import { bumpRefresh, useRefreshVersion } from "@/shims/refresh";
+import { isRedirectSignal } from "@/shims/signals";
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
@@ -42,33 +25,25 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
+    <section className="hero">
+      <h1>Something broke.</h1>
+      <p className="lede">This page didn&apos;t load. Try again or head home.</p>
+      <div className="empty-actions">
+        <button
+          className="btn primary"
+          type="button"
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
+        >
+          Try again
+        </button>
+        <a className="btn" href="/">
+          Home
+        </a>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -76,27 +51,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { title: "PULSE" },
+      { name: "description", content: "Find your pace. Find your people. Run together." },
+      { name: "theme-color", content: "#f5f3ee" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: appCss,
+        href: "https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Mono:wght@700&family=Inter:wght@400;500;600&display=swap",
       },
+      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  notFoundComponent: NotFound,
   errorComponent: ErrorComponent,
 });
 
@@ -114,13 +87,70 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function useNavFace(): NavFace {
+  const version = useRefreshVersion();
+  const [face, setFace] = useState<NavFace>(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await db.auth.getSession();
+      const user = data.session?.user;
+      if (!user) {
+        if (!cancelled) setFace(null);
+        return;
+      }
+      const { data: profile } = await db
+        .from("profiles")
+        .select("display_name, avatar_path")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      setFace(
+        profile
+          ? { displayName: profile.display_name || "Runner", avatarPath: profile.avatar_path ?? null, userId: user.id }
+          : null,
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [version]);
+  return face;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const face = useNavFace();
+
+  useEffect(() => {
+    registerNavigator({
+      push: (href) => router.history.push(href),
+      replace: (href) => router.history.replace(href),
+      back: () => router.history.back(),
+    });
+    const onRejection = (event: PromiseRejectionEvent) => {
+      if (isRedirectSignal(event.reason)) {
+        event.preventDefault();
+        router.history.push(event.reason.path);
+      }
+    };
+    window.addEventListener("unhandledrejection", onRejection);
+    const { data: sub } = db.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") bumpRefresh();
+    });
+    return () => {
+      window.removeEventListener("unhandledrejection", onRejection);
+      sub.subscription.unsubscribe();
+    };
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <div className="shell">
+        <Outlet />
+      </div>
+      <BottomNav face={face} />
     </QueryClientProvider>
   );
 }

@@ -1998,3 +1998,9 @@ body:has(.bottom-nav) .shell {
     animation: none;
   }
 }
+
+:root {
+  --font-archivo: "Archivo";
+  --font-inter: "Inter";
+  --font-ibm-plex-mono: "IBM Plex Mono";
+}
