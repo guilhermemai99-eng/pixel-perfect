@@ -225,10 +225,11 @@ export default async function RunDetailPage({
         <p className="run-ready" role="status">RUN READY. ✓</p>
       ) : null}
 
-      <article className="run-event">
+      <article className={going ? "run-event is-going" : "run-event"}>
         {run.status === "cancelled" ? <p className="meta">Cancelled</p> : null}
 
         <div className="run-event-hero">
+          {going ? <p className="run-going-tag" role="status">YOU&apos;RE GOING ✓</p> : null}
           <p className="run-card-when">{formatRunDateTime(run.starts_at)}</p>
           <div className="run-event-distance">
             <span className="run-card-km" style={{ viewTransitionName: `run-km-${id}` }}>{value}</span>
