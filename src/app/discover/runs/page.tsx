@@ -3,6 +3,7 @@ import { PageHeader } from "@/app/components/page-header";
 import { RunCard } from "@/app/components/run-card";
 import { DEMO_RUNS } from "@/lib/data/mock-runs";
 import { loadGoingFacesByRun } from "@/lib/going-faces";
+import { loadJoinedRunIds } from "@/lib/joined-runs";
 import { listJoinableRuns, normalizeLocationQuery } from "@/lib/runs";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -43,6 +44,8 @@ export default async function DiscoverRunsPage({
         vibe: undefined as string | undefined,
       }));
 
+  const joinedIds = await loadJoinedRunIds(items.map((i) => i.run.id));
+
   return (
     <>
       <PageHeader
@@ -73,6 +76,7 @@ export default async function DiscoverRunsPage({
                 vibe={item.vibe}
                 demo={useDemo}
                 index={index}
+                joined={joinedIds.has(item.run.id)}
               />
             ))}
           </div>

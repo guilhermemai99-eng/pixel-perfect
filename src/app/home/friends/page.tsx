@@ -3,6 +3,7 @@ import { EmptyState } from "@/app/components/empty-state";
 import { PageHeader } from "@/app/components/page-header";
 import { RunCard } from "@/app/components/run-card";
 import { loadFriendRuns } from "@/lib/data/friend-runs";
+import { loadJoinedRunIds } from "@/lib/joined-runs";
 import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
 export default async function FriendsRunningPage() {
   await requireUser("/home/friends");
   const { items } = await loadFriendRuns(40);
+
+  const joinedIds = await loadJoinedRunIds(items.map((i) => i.run.id));
 
   return (
     <>
@@ -38,7 +41,12 @@ export default async function FriendsRunningPage() {
                   {item.friendNames.join(" · ").toUpperCase()}
                 </p>
               ) : null}
-              <RunCard run={item.run} faces={item.faces} index={index} />
+              <RunCard
+                run={item.run}
+                faces={item.faces}
+                index={index}
+                joined={joinedIds.has(item.run.id)}
+              />
             </article>
           ))}
         </div>

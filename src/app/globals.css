@@ -2339,3 +2339,18 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 @media (prefers-reduced-motion: reduce) {
   .run-event-hero, .run-going-tag { transition: none; animation: none; }
 }
+
+/* Joined cards in lists */
+.run-card.is-joined {
+  background: var(--color-bg-accent);
+  box-shadow: 4px 4px 0 var(--color-border);
+  transition: background-color var(--dur-major) var(--ease-out), box-shadow var(--dur-major) var(--ease-spring);
+}
+.run-card.is-joined:hover { background: var(--color-bg-accent); }
+.run-chip-joined {
+  background: var(--color-text-primary);
+  color: var(--color-bg-accent);
+  border-color: var(--color-text-primary);
+  font-weight: 800;
+}
+.run-card.is-joined .run-card-cta { background: var(--color-bg-canvas); color: var(--color-text-primary); }

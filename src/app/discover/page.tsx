@@ -113,6 +113,8 @@ export default async function DiscoverPage({
   }
   const peoplePreview = matches.slice(0, 3);
 
+  const joinedIds = await loadJoinedRunIds(runPreview.map((i) => i.run.id));
+
   return (
     <>
       <PageHeader variant="title" title="Discover" />
