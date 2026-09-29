@@ -25,7 +25,7 @@ export function StravaConnectButton({ className = "btn primary", label = "Connec
       popup.location.href = result.url;
       const outcome = await new Promise<{ ok: boolean; target: string } | null>((resolve) => {
         const onMessage = (e: MessageEvent) => {
-          if (e.origin !== window.location.origin || e.source !== popup || e.data?.type !== "pulse-strava") return;
+          if (e.source !== popup || e.data?.type !== "pulse-strava") return;
           done({ ok: Boolean(e.data.ok), target: String(e.data.target) });
         };
         const poll = window.setInterval(() => popup.closed && done(null), 500);
@@ -38,8 +38,9 @@ export function StravaConnectButton({ className = "btn primary", label = "Connec
       });
       if (!outcome) {
         setError("Strava window was closed before connecting.");
-      } else if (outcome.target.startsWith(window.location.origin)) {
-        window.location.href = outcome.target;
+      } else {
+        const t = new URL(outcome.target);
+        window.location.href = t.pathname + t.search;
         return;
       }
     } catch {

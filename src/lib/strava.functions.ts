@@ -36,7 +36,8 @@ export const startStravaConnect = createServerFn({ method: "POST" })
     const url = new URL("https://www.strava.com/oauth/authorize");
     url.searchParams.set("client_id", clientId);
     url.searchParams.set("response_type", "code");
-    url.searchParams.set("redirect_uri", `${data.origin}/api/public/strava/callback${data.popup ? "?popup=1" : ""}`);
+    const cbOrigin = new URL(data.origin).hostname === "localhost" ? data.origin : "https://pixel-perfect-view-7937.lovable.app";
+    url.searchParams.set("redirect_uri", `${cbOrigin}/api/public/strava/callback${data.popup ? "?popup=1" : ""}`);
     url.searchParams.set("approval_prompt", "auto");
     url.searchParams.set("scope", STRAVA_SCOPES);
     url.searchParams.set("state", signState(context.userId));
