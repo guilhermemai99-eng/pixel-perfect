@@ -69,7 +69,7 @@ export default async function DiscoverPeoplePage() {
                   <div>
                     <strong>{match.display_name}</strong>
                     <p className="meta">@{match.handle}</p>
-                    <p className="meta">{match.reasons.join(" · ")}</p>
+                    <ul className="match-chips">{match.reasons.map((r) => (<li key={r}>{r}</li>))}</ul>
                   </div>
                 </ProfileLink>
               </li>
