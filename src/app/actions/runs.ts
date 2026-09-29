@@ -1,10 +1,7 @@
-"use server";
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ensureProfile, requireUser } from "@/lib/auth";
-import { parseRunFields, runLocationColumns } from "@/lib/parse-run";
-import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
+import { parseRunForm } from "@/lib/run-parse.functions";
 
 function fieldsFromForm(formData: FormData) {
   return {
@@ -29,49 +26,23 @@ function fieldsFromForm(formData: FormData) {
 
 function revalidateRunSurfaces(runId: string) {
   revalidatePath("/");
-  revalidatePath("/discover");
-  revalidatePath("/profile");
   revalidatePath(`/runs/${runId}`);
-  revalidatePath(`/runs/${runId}/edit`);
 }
 
 export async function createRun(formData: FormData) {
-  if (!hasPublicSupabaseEnv()) {
-    redirect(
-      `/runs/new?error=${encodeURIComponent(
-        "Could not create the run. Try again.",
-      )}`,
-    );
-  }
-
   const { supabase, user } = await requireUser("/runs/new");
   await ensureProfile(supabase, user);
 
-  let fields;
-  try {
-    fields = parseRunFields(fieldsFromForm(formData), new Date(), {
-      allowLegacyLocation: false,
-    });
-  } catch (error) {
-    redirect(
-      `/runs/new?error=${encodeURIComponent((error as Error).message)}`,
-    );
+  const parsed = await parseRunForm({
+    data: { fields: fieldsFromForm(formData), legacy: false },
+  });
+  if (parsed.error || !parsed.columns) {
+    redirect(`/runs/new?error=${encodeURIComponent(parsed.error ?? "Could not create the run.")}`);
   }
 
   const { data, error } = await supabase
     .from("social_runs")
-    .insert({
-      host_id: user.id,
-      title: fields.title,
-      description: fields.description,
-      starts_at: fields.starts_at.toISOString(),
-      ...runLocationColumns(fields),
-      meeting_point: fields.meeting_point,
-      distance_m: fields.distance_m,
-      pace_min_seconds_per_km: fields.pace.min,
-      pace_max_seconds_per_km: fields.pace.max,
-      status: "scheduled",
-    })
+    .insert({ ...parsed.columns, host_id: user.id, status: "scheduled" })
     .select("id")
     .single();
 
@@ -88,12 +59,9 @@ export async function createRun(formData: FormData) {
 export async function updateRun(formData: FormData) {
   const runId = String(formData.get("run_id") ?? "").trim();
   const fail = (message: string): never =>
-    redirect(
-      `/runs/${runId || "missing"}/edit?error=${encodeURIComponent(message)}`,
-    );
+    redirect(`/runs/${runId || "missing"}/edit?error=${encodeURIComponent(message)}`);
 
   if (!runId) fail("Run not found.");
-  if (!hasPublicSupabaseEnv()) fail("Could not save the run. Try again.");
 
   const { supabase, user } = await requireUser(`/runs/${runId}/edit`);
   await ensureProfile(supabase, user);
@@ -104,39 +72,18 @@ export async function updateRun(formData: FormData) {
     .eq("id", runId)
     .maybeSingle();
 
-  if (loadError || !existing) {
-    fail("Run not found.");
-    return;
-  }
-  if (existing.host_id !== user.id) {
-    fail("Only the organizer can edit this run.");
-    return;
-  }
-  if (existing.status !== "scheduled") {
-    fail("This run can no longer be edited.");
-    return;
-  }
+  if (loadError || !existing) return fail("Run not found.");
+  if (existing.host_id !== user.id) return fail("Only the organizer can edit this run.");
+  if (existing.status !== "scheduled") return fail("This run can no longer be edited.");
 
-  let fields: ReturnType<typeof parseRunFields>;
-  try {
-    fields = parseRunFields(fieldsFromForm(formData));
-  } catch (error) {
-    fail((error as Error).message);
-    return;
-  }
+  const parsed = await parseRunForm({
+    data: { fields: fieldsFromForm(formData), legacy: null },
+  });
+  if (parsed.error || !parsed.columns) return fail(parsed.error ?? "Could not save the run.");
 
   const { error } = await supabase
     .from("social_runs")
-    .update({
-      title: fields.title,
-      description: fields.description,
-      starts_at: fields.starts_at.toISOString(),
-      ...runLocationColumns(fields),
-      meeting_point: fields.meeting_point,
-      distance_m: fields.distance_m,
-      pace_min_seconds_per_km: fields.pace.min,
-      pace_max_seconds_per_km: fields.pace.max,
-    })
+    .update(parsed.columns)
     .eq("id", runId)
     .eq("host_id", user.id);
 
@@ -173,9 +120,7 @@ export async function cancelRun(formData: FormData) {
     .eq("host_id", user.id);
 
   if (error) {
-    redirect(
-      `/runs/${runId}?error=${encodeURIComponent(error.message)}`,
-    );
+    redirect(`/runs/${runId}?error=${encodeURIComponent(error.message)}`);
   }
 
   revalidateRunSurfaces(runId);
