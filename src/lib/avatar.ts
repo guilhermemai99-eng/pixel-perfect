@@ -63,15 +63,14 @@ export function avatarObjectPath(folder: string, size: AvatarSize) {
  * Sized WebP variants live at `{folder}/{size}.webp`.
  */
 export function avatarPublicUrl(
-  supabaseUrl: string,
+  _supabaseUrl: string,
   avatarPath: string | null | undefined,
   size: AvatarSize = "md",
 ) {
   const folder = avatarPath?.trim();
   if (!folder) return null;
-  const base = supabaseUrl.replace(/\/+$/, "");
-  const objectPath = avatarObjectPath(folder, size);
-  return `${base}/storage/v1/object/public/${AVATAR_BUCKET}/${objectPath}`;
+  // Photos are served through the app so the storage bucket can stay private.
+  return `/api/public/avatars/${avatarObjectPath(folder, size)}`;
 }
 
 export function parseAvatarMime(type: string, fileName?: string): AvatarAllowedMime | null {
