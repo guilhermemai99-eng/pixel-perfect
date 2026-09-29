@@ -553,22 +553,8 @@ export function OnboardingFlow({
       {step === "privacy" ? (
         <section className="onboarding-panel" key={step}>
           <h1>WHO CAN SEE YOU?</h1>
-          <div className="choice-grid">
-            <button
-              type="button"
-              className={isPublic ? "btn primary" : "btn"}
-              onClick={() => setIsPublic(true)}
-            >
-              PUBLIC — discoverable, PRs visible
-            </button>
-            <button
-              type="button"
-              className={!isPublic ? "btn primary" : "btn"}
-              onClick={() => setIsPublic(false)}
-            >
-              PRIVATE — follow request to see more
-            </button>
-          </div>
+          <PrivacyPicker value={isPublic} onChange={setIsPublic} />
+          <p className="meta">You can change this anytime.</p>
         </section>
       ) : null}
 

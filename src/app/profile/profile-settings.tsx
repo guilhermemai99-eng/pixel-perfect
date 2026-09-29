@@ -38,30 +38,8 @@ export function PrivacyToggle({ isPublic }: { isPublic: boolean }) {
 
   return (
     <section className="identity-panel">
-      <p className="meta">Privacy</p>
       <h2 className="identity-panel-title">Who can see you</h2>
-      <p className="lede">
-        Public: discoverable with PRs and score. Private: request to follow
-        before seeing your running world.
-      </p>
-      <div className="choice-grid">
-        <button
-          type="button"
-          className={value ? "btn primary" : "btn"}
-          disabled={pending}
-          onClick={() => choose(true)}
-        >
-          PUBLIC
-        </button>
-        <button
-          type="button"
-          className={!value ? "btn primary" : "btn"}
-          disabled={pending}
-          onClick={() => choose(false)}
-        >
-          PRIVATE
-        </button>
-      </div>
+      <PrivacyPicker value={value} disabled={pending} onChange={(next) => next !== value && choose(next)} />
       {error ? <p className="form-error">{error}</p> : null}
     </section>
   );
