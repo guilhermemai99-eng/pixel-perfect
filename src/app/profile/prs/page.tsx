@@ -1,6 +1,18 @@
 import { PageHeader } from "@/app/components/page-header";
 import { requireUser } from "@/lib/auth";
 import { PrEditor } from "@/app/profile/profile-settings";
+import {
+  DISTANCE_LABEL,
+  formatPrTime,
+  type PrDistance,
+} from "@/lib/athlete-score";
+
+const PR_KM: Record<string, number> = {
+  "5k": 5,
+  "10k": 10,
+  half: 21.0975,
+  marathon: 42.195,
+};
 
 export const dynamic = "force-dynamic";
 

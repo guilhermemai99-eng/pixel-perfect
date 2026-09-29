@@ -90,6 +90,29 @@ export function RunCard({
           </div>
         </div>
 
+        {!compact ? (
+          <dl className="run-card-stats">
+            <div>
+              <dt>Pace</dt>
+              <dd>{formatPaceBand(run.pace_min_seconds_per_km, run.pace_max_seconds_per_km)}</dd>
+            </div>
+            <div>
+              <dt>{new Date(run.starts_at).toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase()}</dt>
+              <dd>
+                {new Date(run.starts_at).toLocaleTimeString("en-GB", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: false,
+                })}
+              </dd>
+            </div>
+            <div>
+              <dt>Runners</dt>
+              <dd>{typeof going === "number" ? going : stackFaces.length}</dd>
+            </div>
+          </dl>
+        ) : null}
+
         <div className="run-card-foot">
           <div className="run-card-social">
             {stackFaces.length > 0 ? (
