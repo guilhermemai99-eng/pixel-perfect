@@ -2247,3 +2247,4 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
   border: var(--stroke) solid var(--color-border); padding: 3px 6px; background: var(--color-bg-input);
 }
 .match-chips li:first-child { background: var(--color-bg-accent); }
+.page-section .run-board { padding-inline: 0; }
