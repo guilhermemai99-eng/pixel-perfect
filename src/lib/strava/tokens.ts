@@ -1,5 +1,6 @@
 import type { StravaDb } from "@/lib/strava/client";
 import { stravaEnv } from "@/lib/strava/env";
+import { decryptToken, encryptToken } from "@/lib/strava/token-crypto.server";
 
 type ConnectionRow = {
   user_id: string;
@@ -25,7 +26,12 @@ export async function getValidStravaAccessToken(
 
   if (!data) return null;
 
-  const connection = data as unknown as ConnectionRow;
+  const row = data as unknown as ConnectionRow;
+  const connection: ConnectionRow = {
+    ...row,
+    access_token: decryptToken(row.access_token),
+    refresh_token: decryptToken(row.refresh_token),
+  };
   const expiresAt = new Date(connection.expires_at).getTime();
   if (expiresAt - Date.now() > 120_000) {
     return { accessToken: connection.access_token, connection };
@@ -59,7 +65,14 @@ export async function getValidStravaAccessToken(
     refresh_token: json.refresh_token,
     expires_at: new Date(json.expires_at * 1000).toISOString(),
   };
-  await supabase.from("strava_connections").update(patch).eq("user_id", userId);
+  await supabase
+    .from("strava_connections")
+    .update({
+      access_token: encryptToken(patch.access_token),
+      refresh_token: encryptToken(patch.refresh_token),
+      expires_at: patch.expires_at,
+    })
+    .eq("user_id", userId);
 
   return {
     accessToken: json.access_token,

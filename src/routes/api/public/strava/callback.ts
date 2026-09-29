@@ -1,7 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+let popupMode = false;
+
 function back(origin: string, path: string) {
-  return Response.redirect(new URL(path, origin).toString(), 302);
+  const target = new URL(path, origin).toString();
+  if (!popupMode) return Response.redirect(target, 302);
+  const ok = path.includes("strava=connected");
+  const payload = JSON.stringify({ type: "pulse-strava", ok, target });
+  const html = `<!doctype html><meta charset="utf-8"><title>Strava</title><body style="font-family:sans-serif;padding:24px">${ok ? "Connected. You can close this window." : "Could not connect Strava."}<script>
+try{if(window.opener){window.opener.postMessage(${payload},${JSON.stringify(origin)});window.close();}else{location.replace(${JSON.stringify(target)});}}catch(e){location.replace(${JSON.stringify(target)});}
+</script>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 export const Route = createFileRoute("/api/public/strava/callback")({
@@ -10,11 +19,14 @@ export const Route = createFileRoute("/api/public/strava/callback")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const origin = url.origin;
+        popupMode = url.searchParams.get("popup") === "1";
+        if (url.searchParams.get("error")) return back(origin, "/profile/settings/strava?error=Strava%20access%20was%20denied");
         const { hasStravaConfig, stravaEnv } = await import("@/lib/strava/env");
         if (!hasStravaConfig()) return back(origin, "/profile?error=Strava%20is%20not%20configured");
 
         const { adminDb, verifyState, refreshAthleteScoreAdmin } = await import("@/lib/strava/strava.server");
         const { importStravaPrs } = await import("@/lib/strava/import");
+        const { encryptToken } = await import("@/lib/strava/token-crypto.server");
         const code = url.searchParams.get("code");
         const userId = verifyState(url.searchParams.get("state") ?? "");
         if (!code || !userId) return back(origin, "/profile?error=Strava%20auth%20failed");
@@ -41,8 +53,8 @@ export const Route = createFileRoute("/api/public/strava/callback")({
         const { error } = await db.from("strava_connections").upsert({
           user_id: userId,
           athlete_id: tokenJson.athlete.id,
-          access_token: tokenJson.access_token,
-          refresh_token: tokenJson.refresh_token,
+          access_token: encryptToken(tokenJson.access_token),
+          refresh_token: encryptToken(tokenJson.refresh_token),
           expires_at: new Date(tokenJson.expires_at * 1000).toISOString(),
           scopes: url.searchParams.get("scope"),
         });
