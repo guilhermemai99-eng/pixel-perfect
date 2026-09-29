@@ -231,7 +231,7 @@ export default async function RunDetailPage({
         <div className="run-event-hero">
           <p className="run-card-when">{formatRunDateTime(run.starts_at)}</p>
           <div className="run-event-distance">
-            <span className="run-card-km">{value}</span>
+            <span className="run-card-km" style={{ viewTransitionName: `run-km-${id}` }}>{value}</span>
             <span className="run-card-unit">{unit}</span>
           </div>
           <h1 className="run-event-title">{run.title}</h1>

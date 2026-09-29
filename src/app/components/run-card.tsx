@@ -56,7 +56,7 @@ export function RunCard({
 
         <div className="run-card-main">
           <Link href={target} className="run-card-distance">
-            <span className="run-card-km">{value}</span>
+            <span className="run-card-km" style={{ viewTransitionName: `run-km-${run.id}` }}>{value}</span>
             <span className="run-card-unit">{unit}</span>
           </Link>
           <div className="run-card-copy">
