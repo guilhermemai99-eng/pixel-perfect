@@ -38,7 +38,8 @@ export async function importStravaPrs(
     },
   );
   if (!res.ok) {
-    throw new Error(`Strava activities ${res.status}`);
+    const body = await res.text().catch(() => "");
+    throw new Error(`Strava activities ${res.status} ${body.slice(0, 300)}`);
   }
   const activities = (await res.json()) as StravaActivity[];
   const best = new Map<PrDistance, { time: number; id: number; date?: string }>();
