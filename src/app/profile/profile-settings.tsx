@@ -7,6 +7,7 @@ import {
   setProfilePrivacy,
   upsertManualPr,
 } from "@/app/actions/identity";
+import { StravaConnectButton } from "@/app/components/strava-connect-button";
 import { disconnectStrava, syncStravaNow } from "@/app/actions/strava";
 import { respondFollowRequest } from "@/app/actions/follow";
 import {
@@ -198,9 +199,7 @@ export function StravaPanel({
           </button>
         </div>
       ) : configured ? (
-        <Link className="btn primary" href="/api/strava/connect">
-          Connect with Strava
-        </Link>
+        <StravaConnectButton />
       ) : (
         <p className="meta">Strava is not configured on this environment.</p>
       )}

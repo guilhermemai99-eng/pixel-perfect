@@ -1,7 +1,7 @@
 import { PageHeader } from "@/app/components/page-header";
 import { ensureProfile, requireUser } from "@/lib/auth";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
-import { hasStravaConfig } from "@/lib/strava/env";
+import { getStravaConfigured } from "@/lib/strava.functions";
 import { redirect } from "next/navigation";
 import { OnboardingFlow } from "./onboarding-flow";
 
@@ -43,7 +43,7 @@ export default async function OnboardingPage() {
           is_public: data?.is_public ?? true,
           onboarding_step: data?.onboarding_step ?? null,
         }}
-        stravaConfigured={hasStravaConfig()}
+        stravaConfigured={await getStravaConfigured().catch(() => false)}
       />
     </>
   );

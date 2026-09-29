@@ -1,17 +1,14 @@
 import { PageHeader } from "@/app/components/page-header";
 import { requireUser } from "@/lib/auth";
-import { hasStravaConfig } from "@/lib/strava/env";
+import { getStravaStatus } from "@/lib/strava.functions";
 import { StravaPanel } from "@/app/profile/profile-settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function StravaSettingsPage() {
-  const { supabase, user } = await requireUser("/profile/settings/strava");
-  const { data } = await supabase
-    .from("strava_connections")
-    .select("athlete_id, updated_at, scopes")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  await requireUser("/profile/settings/strava");
+  const status = await getStravaStatus();
+  const data = status.connection;
 
   return (
     <>
@@ -22,7 +19,7 @@ export default async function StravaSettingsPage() {
       />
       <StravaPanel
         connected={Boolean(data)}
-        configured={hasStravaConfig()}
+        configured={status.configured}
       />
       {data ? (
         <section className="identity-panel">

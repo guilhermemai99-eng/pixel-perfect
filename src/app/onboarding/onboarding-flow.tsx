@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { StravaConnectButton } from "@/app/components/strava-connect-button";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import {
@@ -578,9 +579,7 @@ export function OnboardingFlow({
             Connect Strava to import verified PRs. Tokens stay server-side.
           </p>
           {stravaConfigured ? (
-            <Link className="btn primary btn-xl" href="/api/strava/connect">
-              Connect Strava
-            </Link>
+            <StravaConnectButton className="btn primary btn-xl" label="Connect Strava" />
           ) : (
             <p className="meta">Strava not configured on this environment yet.</p>
           )}
