@@ -231,14 +231,34 @@ export default async function RunDetailPage({
             <span className="run-card-unit">{unit}</span>
           </div>
           <h1 className="run-event-title">{run.title}</h1>
-          <p className="run-card-pace">
-            {formatPaceBand(
-              run.pace_min_seconds_per_km,
-              run.pace_max_seconds_per_km,
-            )}
-            <span className="run-card-pace-unit"> /km</span>
-          </p>
         </div>
+
+        <dl className="run-card-stats run-event-stats">
+          <div>
+            <dt>
+              {new Date(run.starts_at)
+                .toLocaleDateString("en-GB", { weekday: "long" })
+                .toUpperCase()}
+            </dt>
+            <dd>
+              {new Date(run.starts_at).toLocaleTimeString("en-GB", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              })}
+            </dd>
+          </div>
+          <div>
+            <dt>Expected pace</dt>
+            <dd>
+              {formatPaceBand(run.pace_min_seconds_per_km, run.pace_max_seconds_per_km)}
+            </dd>
+          </div>
+          <div>
+            <dt>Runners</dt>
+            <dd>{goingCount ?? participants.length}</dd>
+          </div>
+        </dl>
 
         <div className="run-event-meta">
           <div>
