@@ -13,7 +13,7 @@ export function stravaEnv() {
   const clientId = clean(process.env["STRAVA_CLIENT_ID"]);
   const clientSecret = clean(process.env["STRAVA_CLIENT_SECRET"]);
   const apiBase =
-    clean(process.env["STRAVA_API_BASE"]) || "https://api-v3.strava.com";
+    clean(process.env["STRAVA_API_BASE"]) || "https://www.strava.com/api/v3";
   if (!clientId || !clientSecret) {
     throw new Error("Missing STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET.");
   }
