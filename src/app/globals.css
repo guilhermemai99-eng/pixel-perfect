@@ -2312,3 +2312,30 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 ::view-transition-group(*) { animation-duration: 340ms; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Joined — the whole run page changes look once you're in */
+.run-event-hero {
+  transition: background-color var(--dur-major) var(--ease-out), box-shadow var(--dur-major) var(--ease-spring), transform var(--dur-major) var(--ease-spring), padding var(--dur-major) var(--ease-out);
+}
+.run-event.is-going .run-event-hero {
+  background: var(--color-bg-accent);
+  border: var(--stroke) solid var(--color-border);
+  box-shadow: var(--shadow-hard);
+  padding: var(--space-4);
+  margin-bottom: 4px;
+}
+.run-going-tag {
+  margin: 0;
+  justify-self: start;
+  padding: 4px 10px;
+  background: var(--color-text-primary);
+  color: var(--color-bg-accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  animation: pulse-join-pop var(--dur-major) var(--ease-spring) both;
+}
+.run-event.is-going .run-event-stats { border-color: var(--color-border); }
+@media (prefers-reduced-motion: reduce) {
+  .run-event-hero, .run-going-tag { transition: none; animation: none; }
+}
