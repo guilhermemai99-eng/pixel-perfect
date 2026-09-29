@@ -8,6 +8,7 @@ import {
   upsertManualPr,
 } from "@/app/actions/identity";
 import { StravaConnectButton } from "@/app/components/strava-connect-button";
+import { PrivacyPicker } from "@/app/components/privacy-picker";
 import { disconnectStrava, syncStravaNow } from "@/app/actions/strava";
 import { respondFollowRequest } from "@/app/actions/follow";
 import {

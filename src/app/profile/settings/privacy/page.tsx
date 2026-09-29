@@ -44,13 +44,6 @@ export default async function PrivacySettingsPage() {
         backHref="/profile/settings"
       />
       <PrivacyToggle isPublic={data?.is_public ?? true} />
-      <section className="identity-panel">
-        <h2 className="identity-panel-title">Who can see what</h2>
-        <p className="lede">
-          Public: photo, name, bio, PRs, score, and public runs are visible.
-          Private: non-followers see only basic identity until they follow.
-        </p>
-      </section>
       <FollowRequests requests={followRequests} />
     </>
   );

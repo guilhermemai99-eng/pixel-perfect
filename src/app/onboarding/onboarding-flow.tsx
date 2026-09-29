@@ -1,5 +1,6 @@
 "use client";
 
+import { PrivacyPicker } from "@/app/components/privacy-picker";
 import Link from "next/link";
 import { StravaConnectButton } from "@/app/components/strava-connect-button";
 import { useRouter } from "next/navigation";
