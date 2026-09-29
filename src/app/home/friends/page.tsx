@@ -24,10 +24,10 @@ export default async function FriendsRunningPage() {
 
       {items.length === 0 ? (
         <EmptyState
-          title="NO FRIEND RUNS."
+          title="YOUR CREW HASN'T ARRIVED YET."
           body="When they join or host, they land here."
-          primaryHref="/discover"
-          primaryLabel="Discover"
+          primaryHref="/discover/people"
+          primaryLabel="Discover runners"
         />
       ) : (
         <div className="run-board">

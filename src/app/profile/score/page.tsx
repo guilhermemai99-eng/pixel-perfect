@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHeader } from "@/app/components/page-header";
+import { ScoreMeter } from "@/app/components/score-meter";
 import { requireUser } from "@/lib/auth";
 import {
   DISTANCE_LABEL,
@@ -28,14 +29,7 @@ export default async function AthleteScorePage() {
       <PageHeader variant="back" title="Athlete score" backHref="/profile" />
       <section className="score-block">
         <p className="meta">Athlete score</p>
-        <p className="score-value">
-          {result.score === null
-            ? "—"
-            : String(result.score).padStart(3, "0")}
-          {result.score !== null ? (
-            <span className="score-denom"> / 100</span>
-          ) : null}
-        </p>
+        <ScoreMeter score={result.score} />
         <p className="lede">
           Based on verified running performances — not a judgment of worth.
         </p>

@@ -37,7 +37,7 @@ export function FollowButton({
 
   const label =
     status === "active"
-      ? "Following"
+      ? "Following ✓"
       : status === "pending"
         ? "Requested"
         : "Follow";
