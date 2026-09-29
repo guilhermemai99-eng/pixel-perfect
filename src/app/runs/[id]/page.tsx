@@ -231,13 +231,6 @@ export default async function RunDetailPage({
             <span className="run-card-unit">{unit}</span>
           </div>
           <h1 className="run-event-title">{run.title}</h1>
-          <p className="run-card-pace">
-            {formatPaceBand(
-              run.pace_min_seconds_per_km,
-              run.pace_max_seconds_per_km,
-            )}
-            <span className="run-card-pace-unit"> /km</span>
-          </p>
         </div>
 
         <dl className="run-card-stats run-event-stats">
