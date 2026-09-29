@@ -2239,3 +2239,11 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
   padding-top: 8px;
 }
 .run-event-actions .run-join-cta { width: 100%; box-shadow: 4px 4px 0 var(--color-border); }
+
+/* ---------- Discover: signal chips ---------- */
+.match-chips { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.match-chips li {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  border: var(--stroke) solid var(--color-border); padding: 3px 6px; background: var(--color-bg-input);
+}
+.match-chips li:first-child { background: var(--color-bg-accent); }

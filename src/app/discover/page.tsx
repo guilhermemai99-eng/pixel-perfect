@@ -117,7 +117,7 @@ export default async function DiscoverPage({
       <PageHeader variant="title" title="Discover" />
       <section className="home-compact">
         <p className="home-kicker">What&apos;s out there</p>
-        <h1 className="home-headline">FIND A RUN.</h1>
+        <h1 className="home-headline">WHERE DO YOU WANT TO RUN?</h1>
         <p className="home-support">
           New opportunities near a place you choose — not your social feed.
         </p>
@@ -171,7 +171,7 @@ export default async function DiscoverPage({
 
       <section className="page-section">
         <SectionHeader
-          title="People to run with"
+          title="People you'd actually run with"
           href={peoplePreview.length ? "/discover/people" : undefined}
         />
         {peoplePreview.length === 0 ? (
@@ -194,7 +194,11 @@ export default async function DiscoverPage({
                   <div>
                     <strong>{match.display_name}</strong>
                     <p className="meta">@{match.handle}</p>
-                    <p className="meta">{match.reasons.join(" · ")}</p>
+                    <ul className="match-chips">
+                      {match.reasons.map((r) => (
+                        <li key={r}>{r}</li>
+                      ))}
+                    </ul>
                   </div>
                 </ProfileLink>
               </li>
