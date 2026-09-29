@@ -4,16 +4,16 @@ function clean(value: string | undefined) {
 
 export function hasStravaConfig() {
   return Boolean(
-    clean(process.env.STRAVA_CLIENT_ID) &&
-      clean(process.env.STRAVA_CLIENT_SECRET),
+    clean(process.env["STRAVA_CLIENT_ID"]) &&
+      clean(process.env["STRAVA_CLIENT_SECRET"]),
   );
 }
 
 export function stravaEnv() {
-  const clientId = clean(process.env.STRAVA_CLIENT_ID);
-  const clientSecret = clean(process.env.STRAVA_CLIENT_SECRET);
+  const clientId = clean(process.env["STRAVA_CLIENT_ID"]);
+  const clientSecret = clean(process.env["STRAVA_CLIENT_SECRET"]);
   const apiBase =
-    clean(process.env.STRAVA_API_BASE) || "https://api-v3.strava.com";
+    clean(process.env["STRAVA_API_BASE"]) || "https://api-v3.strava.com";
   if (!clientId || !clientSecret) {
     throw new Error("Missing STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET.");
   }
