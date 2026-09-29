@@ -17,25 +17,6 @@ function IconHome() {
   );
 }
 
-function IconRuns() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M5 17c2-3 4-5 7-5s5 2 7 5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <circle cx="8" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="M12 12v7M12 12l3 2M12 12l-3 2"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 function IconDiscover() {
   return (
@@ -84,10 +65,9 @@ export type NavFace = {
   userId?: string;
 } | null;
 
-/** Home · Runs · Create · Discover · Profile — Create stays the center action. */
+/** Home · Create · Discover · Profile — Create stays the center action. */
 const items = [
   { href: "/", label: "Home", icon: IconHome },
-  { href: "/runs", label: "Runs", icon: IconRuns },
   { href: "/runs/new", label: "Create", icon: IconCreate },
   { href: "/discover", label: "Discover", icon: IconDiscover },
   { href: "/profile", label: "Profile", icon: IconProfile },
@@ -95,14 +75,6 @@ const items = [
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
-  if (href === "/runs") {
-    return (
-      pathname === "/runs" ||
-      (pathname.startsWith("/runs/") &&
-        !pathname.startsWith("/runs/new") &&
-        !pathname.includes("/edit"))
-    );
-  }
   if (href === "/runs/new") return pathname.startsWith("/runs/new");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
