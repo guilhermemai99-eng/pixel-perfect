@@ -2389,7 +2389,7 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 .profile-entry:nth-child(3) { animation-delay: 80ms; }
 .profile-entry:nth-child(4) { animation-delay: 120ms; }
 .profile-entry:nth-child(n + 5) { animation-delay: 160ms; }
-.profile-entry:active { background: var(--color-accent, #d7ff3a); transform: translateX(4px); }
+.profile-entry:active { background: var(--color-bg-accent); transform: translateX(4px); }
 .profile-entry > .meta:last-child { flex: none; font-weight: 700; letter-spacing: 1px; }
 .profile-entry-value { font-size: 20px; overflow-wrap: anywhere; }
 .profile-entry:first-child .profile-entry-value { font-size: 36px; letter-spacing: -0.04em; line-height: 1; }
