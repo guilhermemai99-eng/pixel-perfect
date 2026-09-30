@@ -2382,3 +2382,18 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 .home-board .empty-state h2, .page-section .empty-state h2 { font-size: clamp(26px, 8vw, 34px); }
 .home-board .empty-state { padding-top: 16px; }
 .home-support + * { margin-top: var(--space-4, 16px); }
+
+/* ===== Polish pass: Profile entries ===== */
+.profile-entry { min-height: 72px; padding-block: 18px; transition: background var(--dur-fast) var(--ease-out), transform 120ms var(--ease-out); animation: pulse-num-in var(--dur-major) var(--ease-out) both; }
+.profile-entry:nth-child(2) { animation-delay: 40ms; }
+.profile-entry:nth-child(3) { animation-delay: 80ms; }
+.profile-entry:nth-child(4) { animation-delay: 120ms; }
+.profile-entry:nth-child(n + 5) { animation-delay: 160ms; }
+.profile-entry:active { background: var(--color-bg-accent); transform: translateX(4px); }
+.profile-entry > .meta:last-child { flex: none; font-weight: 700; letter-spacing: 1px; }
+.profile-entry-value { font-size: 20px; overflow-wrap: anywhere; }
+.profile-entry:first-child .profile-entry-value { font-size: 36px; letter-spacing: -0.04em; line-height: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .profile-entry { animation: none; transition: none; }
+  .profile-entry:active { transform: none; }
+}
