@@ -2368,3 +2368,12 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 }
 .btn { transition: background var(--dur-fast) var(--ease-out), transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* ===== Polish pass: page rhythm ===== */
+.home-headline { font-size: clamp(40px, 12vw, 56px); line-height: 0.92; letter-spacing: -0.04em; margin-bottom: var(--space-4, 16px); }
+.page-section { padding-bottom: var(--space-6, 24px); }
+.page-section > .home-headline:first-child { padding-top: var(--space-2, 8px); }
+.home-board-head { padding-top: var(--space-4, 16px); }
+.section-head { padding-top: 32px; padding-bottom: 8px; }
+.section-head h2, .form-section-title { font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+.lede { font-size: 16px; line-height: 24px; }
