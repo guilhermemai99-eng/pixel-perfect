@@ -69,54 +69,66 @@ export async function importStravaPrs(
     if (!distance || !moving) continue;
     runs.push(activity);
 
-    await supabase.from("strava_activities").upsert({
-      id: activity.id,
-      user_id: userId,
-      name: activity.name ?? null,
-      distance_m: distance,
-      moving_time_s: moving,
-      sport_type: activity.sport_type || activity.type || null,
-      start_date: activity.start_date ?? null,
-      private: Boolean(activity.private),
-    });
-
     const key = matchDistance(distance);
     if (key) consider(key, moving, activity.id, activity.start_date?.slice(0, 10));
   }
 
-  // Strava's best efforts find the fastest 5K/10K/half/marathon inside longer runs too.
-  const detailed = runs.filter((a) => Number(a.distance) >= 4900).slice(0, 40);
-  for (const activity of detailed) {
-    try {
-      const res = await fetch(`${opts.apiBase}/activities/${activity.id}`, { headers });
-      if (!res.ok) {
-        if (res.status === 429) break;
-        continue;
-      }
-      const detail = (await res.json()) as { best_efforts?: BestEffort[] };
-      for (const effort of detail.best_efforts ?? []) {
-        const key = EFFORT_NAMES[(effort.name ?? "").toLowerCase()];
-        const time = Number(effort.elapsed_time ?? effort.moving_time ?? 0);
-        if (key && time > 0) consider(key, time, activity.id, activity.start_date?.slice(0, 10));
-      }
-    } catch {
-      /* ignore single-activity failures */
-    }
+  // One batched write keeps the sync fast and under the server's request limit.
+  if (runs.length > 0) {
+    const { error } = await supabase.from("strava_activities").upsert(
+      runs.map((activity) => ({
+        id: activity.id,
+        user_id: userId,
+        name: activity.name ?? null,
+        distance_m: Number(activity.distance),
+        moving_time_s: Number(activity.moving_time),
+        sport_type: activity.sport_type || activity.type || null,
+        start_date: activity.start_date ?? null,
+        private: Boolean(activity.private),
+      })),
+    );
+    if (error) console.error("strava activities upsert failed", error.message);
   }
+
+  // Strava's best efforts find the fastest 5K/10K/half/marathon inside longer runs too.
+  // Fastest-paced long runs are the likeliest to hold best efforts; fetch them in parallel.
+  const detailed = runs
+    .filter((a) => Number(a.distance) >= 4900)
+    .sort((a, b) => Number(a.moving_time) / Number(a.distance) - Number(b.moving_time) / Number(b.distance))
+    .slice(0, 24);
+  for (let i = 0; i < detailed.length; i += 8) {
+    const chunk = detailed.slice(i, i + 8);
+    const results = await Promise.all(
+      chunk.map(async (activity) => {
+        try {
+          const res = await fetch(`${opts.apiBase}/activities/${activity.id}`, { headers });
+          if (!res.ok) return res.status === 429 ? "limit" : null;
+          const detail = (await res.json()) as { best_efforts?: BestEffort[] };
+          for (const effort of detail.best_efforts ?? []) {
+            const key = EFFORT_NAMES[(effort.name ?? "").toLowerCase()];
+            const time = Number(effort.elapsed_time ?? effort.moving_time ?? 0);
+            if (key && time > 0) consider(key, time, activity.id, activity.start_date?.slice(0, 10));
+          }
+          return null;
+        } catch {
+          return null;
+        }
+      }),
+    );
+    if (results.includes("limit")) break;
+  }
+
+  const { data: existingRows } = await supabase
+    .from("running_prs")
+    .select("distance_key, time_seconds")
+    .eq("user_id", userId);
+  const existingByKey = new Map(
+    (existingRows ?? []).map((r) => [r.distance_key as string, Number(r.time_seconds)]),
+  );
 
   for (const [distanceKey, row] of best) {
     // Never overwrite a better manual PR with a slower Strava mark.
-    const existing = await supabase
-      .from("running_prs")
-      .select("time_seconds, source")
-      .eq("user_id", userId)
-      .eq("distance_key", distanceKey)
-      .maybeSingle();
-
-    const currentTime =
-      existing.data && typeof existing.data.time_seconds === "number"
-        ? Number(existing.data.time_seconds)
-        : null;
+    const currentTime = existingByKey.get(distanceKey) ?? null;
     if (currentTime !== null && currentTime <= row.time) continue;
 
     const { error } = await supabase.from("running_prs").upsert(
