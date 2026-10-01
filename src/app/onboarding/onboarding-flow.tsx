@@ -10,7 +10,8 @@ import {
   saveOnboarding,
   upsertManualPr,
 } from "@/app/actions/identity";
-import { PR_DISTANCES, type PrDistance } from "@/lib/athlete-score";
+import { PR_DISTANCES, formatPrTime, type PrDistance } from "@/lib/athlete-score";
+import { PrPicker } from "@/app/components/pr-picker";
 import {
   ONBOARDING_DISTANCES,
   ONBOARDING_EXPERIENCE,
@@ -92,7 +93,7 @@ export function OnboardingFlow({
   const [isPublic, setIsPublic] = useState(profile.is_public);
   const [avatarPath, setAvatarPath] = useState(profile.avatar_path);
   const [uploading, setUploading] = useState(false);
-  const [prDrafts, setPrDrafts] = useState<Record<string, string>>({});
+  const [prDrafts, setPrDrafts] = useState<Partial<Record<PrDistance, number>>>({});
   const [prsUnknown, setPrsUnknown] = useState(false);
 
   const index = STEPS.indexOf(step);
@@ -216,8 +217,9 @@ export function OnboardingFlow({
     if (current === "prs") {
       if (!prsUnknown) {
         for (const distance of PR_DISTANCES) {
-          const raw = prDrafts[distance]?.trim();
-          if (!raw) continue;
+          const secs = prDrafts[distance];
+          if (secs === undefined) continue;
+          const raw = formatPrTime(secs);
           const result = await upsertManualPr(distance, raw);
           if (result.error) {
             setError(`${distance}: ${result.error}`);
@@ -493,25 +495,9 @@ export function OnboardingFlow({
       {step === "prs" ? (
         <section className="onboarding-panel" key={step}>
           <h1>YOUR BEST TIMES?</h1>
-          <p className="lede">Optional. Skip if you don&apos;t know yet.</p>
+          <p className="lede">Only the ones you know. Tap, then nudge the time.</p>
           {!prsUnknown ? (
-            <div className="pr-onboarding">
-              {PR_DISTANCES.map((distance: PrDistance) => (
-                <label key={distance}>
-                  <span className="meta">{distance.toUpperCase()}</span>
-                  <input
-                    placeholder="m:ss or h:mm:ss"
-                    value={prDrafts[distance] ?? ""}
-                    onChange={(e) =>
-                      setPrDrafts((prev) => ({
-                        ...prev,
-                        [distance]: e.target.value,
-                      }))
-                    }
-                  />
-                </label>
-              ))}
-            </div>
+            <PrPicker value={prDrafts} onChange={setPrDrafts} />
           ) : (
             <p className="lede">No marks yet — you can add them later.</p>
           )}

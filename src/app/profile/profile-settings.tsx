@@ -9,6 +9,7 @@ import {
 } from "@/app/actions/identity";
 import { StravaConnectButton } from "@/app/components/strava-connect-button";
 import { PrivacyPicker } from "@/app/components/privacy-picker";
+import { PR_DEFAULT_SECONDS, TimeDial } from "@/app/components/pr-picker";
 import { disconnectStrava, syncStravaNow } from "@/app/actions/strava";
 import { respondFollowRequest } from "@/app/actions/follow";
 import {
@@ -55,16 +56,26 @@ export function PrEditor({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const byKey = new Map(prs.map((pr) => [pr.distance_key, pr]));
+  const [open, setOpen] = useState<PrDistance | null>(null);
+  const [draft, setDraft] = useState(0);
 
-  function save(distance: PrDistance, form: FormData) {
+  function edit(distance: PrDistance) {
+    if (open === distance) return setOpen(null);
+    const existing = byKey.get(distance);
+    setDraft(existing ? Number(existing.time_seconds) : PR_DEFAULT_SECONDS[distance]);
+    setOpen(distance);
+    setError(null);
+  }
+
+  function save(distance: PrDistance) {
     startTransition(async () => {
       setError(null);
-      const raw = String(form.get("time") ?? "");
-      const result = await upsertManualPr(distance, raw);
+      const result = await upsertManualPr(distance, formatPrTime(draft));
       if (result.error) {
         setError(result.error);
         return;
       }
+      setOpen(null);
       router.refresh();
     });
   }
@@ -76,36 +87,25 @@ export function PrEditor({
       <ul className="pr-list">
         {PR_DISTANCES.map((distance) => {
           const existing = byKey.get(distance);
+          const isOpen = open === distance;
           return (
-            <li key={distance} className="pr-row">
-              <div>
+            <li key={distance} className={isOpen ? "pr-row is-open" : "pr-row"}>
+              <button type="button" className="pr-row-toggle" aria-expanded={isOpen} onClick={() => edit(distance)}>
                 <strong>{DISTANCE_LABEL[distance]}</strong>
-                <p className="meta">
+                <span className="meta">
                   {existing
-                    ? `${formatPrTime(existing.time_seconds)} · ${
-                        existing.source === "strava"
-                          ? "Verified with Strava"
-                          : "Manual"
-                      }`
-                    : "No mark yet"}
-                </p>
-              </div>
-              <form
-                className="pr-form"
-                action={(formData) => save(distance, formData)}
-              >
-                <input
-                  name="time"
-                  placeholder="m:ss"
-                  aria-label={`${DISTANCE_LABEL[distance]} time`}
-                  defaultValue={
-                    existing ? formatPrTime(existing.time_seconds) : ""
-                  }
-                />
-                <button className="btn" type="submit" disabled={pending}>
-                  Save
-                </button>
-              </form>
+                    ? `${formatPrTime(existing.time_seconds)} · ${existing.source === "strava" ? "Strava" : "Manual"}`
+                    : "Add +"}
+                </span>
+              </button>
+              {isOpen ? (
+                <div className="pr-dial-card">
+                  <TimeDial distance={distance} seconds={draft} onChange={setDraft} />
+                  <button className="btn primary btn-xl" type="button" disabled={pending} onClick={() => save(distance)}>
+                    {pending ? "Saving…" : `Save ${formatPrTime(draft)}`}
+                  </button>
+                </div>
+              ) : null}
             </li>
           );
         })}
