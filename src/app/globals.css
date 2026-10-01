@@ -2397,3 +2397,23 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
   .profile-entry { animation: none; transition: none; }
   .profile-entry:active { transform: none; }
 }
+
+/* ===== Polish pass: Settings ===== */
+.settings-row { min-height: 72px; padding-block: 18px; transition: background var(--dur-fast) var(--ease-out), transform 120ms var(--ease-out); animation: pulse-num-in var(--dur-major) var(--ease-out) both; }
+.settings-row strong { font-size: 20px; }
+.settings-row:nth-child(2) { animation-delay: 40ms; }
+.settings-row:nth-child(3) { animation-delay: 80ms; }
+.settings-row:nth-child(n + 4) { animation-delay: 120ms; }
+.settings-row:active { background: var(--color-bg-accent); transform: translateX(4px); }
+.identity-panel { padding-block: 24px; gap: 16px; }
+.identity-panel-title { font-size: clamp(26px, 8vw, 34px); letter-spacing: -0.04em; }
+.identity-panel .form-actions { display: grid; grid-template-columns: 1fr; }
+.identity-panel .form-actions .btn { width: 100%; min-height: 52px; }
+@media (min-width: 720px) {
+  .identity-panel .form-actions { display: flex; }
+  .identity-panel .form-actions .btn { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-row { animation: none; transition: none; }
+  .settings-row:active { transform: none; }
+}
