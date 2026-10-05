@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { EmptyState } from "@/app/components/empty-state";
 import { PageHeader } from "@/app/components/page-header";
-import { RunRow } from "@/app/components/run-row";
+import { MyRunList } from "@/app/components/my-run-list";
 import { requireUser } from "@/lib/auth";
-import { loadMyRuns } from "@/lib/data/my-runs";
+import { loadMyRuns, parseMyRunsTab, runsForTab } from "@/lib/data/my-runs";
 import { createCtaLabel } from "@/lib/voice";
 
 export const dynamic = "force-dynamic";
@@ -15,14 +15,8 @@ export default async function AllMyRunsPage({
 }) {
   await requireUser("/runs/all");
   const { tab: rawTab } = await searchParams;
-  const tab = rawTab === "created" || rawTab === "joined" ? rawTab : "upcoming";
-  const { upcoming, upcomingHosted, upcomingGoing } = await loadMyRuns();
-  const list =
-    tab === "created"
-      ? upcomingHosted
-      : tab === "joined"
-        ? upcomingGoing
-        : upcoming;
+  const tab = parseMyRunsTab(rawTab);
+  const list = runsForTab(await loadMyRuns(), tab);
 
   return (
     <>
@@ -37,11 +31,7 @@ export default async function AllMyRunsPage({
             primaryLabel={createCtaLabel()}
           />
         ) : (
-          <div className="run-list">
-            {list.map((run) => (
-              <RunRow key={run.id} run={run} ctaLabel="Open" />
-            ))}
-          </div>
+          <MyRunList runs={list} />
         )}
         <Link className="btn" href="/runs">
           Back

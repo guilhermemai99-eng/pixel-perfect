@@ -11,6 +11,18 @@ export type MyRunsBundle = {
   upcoming: JoinableRun[];
 };
 
+export type MyRunsTab = "upcoming" | "created" | "joined";
+
+export function parseMyRunsTab(raw: string | undefined): MyRunsTab {
+  return raw === "created" || raw === "joined" ? raw : "upcoming";
+}
+
+export function runsForTab(bundle: MyRunsBundle, tab: MyRunsTab): JoinableRun[] {
+  if (tab === "created") return bundle.upcomingHosted;
+  if (tab === "joined") return bundle.upcomingGoing;
+  return bundle.upcoming;
+}
+
 async function selectUpcomingByHost(supabase: Supabase, userId: string, now: string) {
   const { data, error } = await supabase
     .from("social_runs")

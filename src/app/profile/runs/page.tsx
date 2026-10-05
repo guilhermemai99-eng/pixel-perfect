@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EmptyState } from "@/app/components/empty-state";
 import { PageHeader } from "@/app/components/page-header";
-import { RunRow } from "@/app/components/run-row";
+import { MyRunList } from "@/app/components/my-run-list";
 import { requireUser } from "@/lib/auth";
 import { loadMyRuns } from "@/lib/data/my-runs";
 import { createCtaLabel } from "@/lib/voice";
@@ -32,11 +32,7 @@ export default async function ProfileRunsPage() {
             primaryLabel={createCtaLabel()}
           />
         ) : (
-          <div className="run-list">
-            {upcomingHosted.map((run) => (
-              <RunRow key={run.id} run={run} ctaLabel="Open" />
-            ))}
-          </div>
+          <MyRunList runs={upcomingHosted} />
         )}
       </section>
 
@@ -48,11 +44,7 @@ export default async function ProfileRunsPage() {
         {upcomingGoing.length === 0 ? (
           <p className="lede">Nothing joined yet.</p>
         ) : (
-          <div className="run-list">
-            {upcomingGoing.map((run) => (
-              <RunRow key={run.id} run={run} ctaLabel="Open" />
-            ))}
-          </div>
+          <MyRunList runs={upcomingGoing} />
         )}
         <Link className="btn" href="/runs">
           Open Runs tab
