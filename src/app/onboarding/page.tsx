@@ -1,13 +1,18 @@
 import { PageHeader } from "@/app/components/page-header";
 import { ensureProfile, requireUser } from "@/lib/auth";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
-import { getStravaConfigured } from "@/lib/strava.functions";
+import { getStravaConfigured, getStravaStatus } from "@/lib/strava.functions";
 import { redirect } from "next/navigation";
 import { OnboardingFlow } from "./onboarding-flow";
 
 export const dynamic = "force-dynamic";
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; strava?: string }>;
+}) {
+  const params = await searchParams;
   if (!hasPublicSupabaseEnv()) {
     redirect("/signup");
   }
@@ -26,6 +31,8 @@ export default async function OnboardingPage() {
     redirect("/profile");
   }
 
+  const strava = await getStravaStatus().catch(() => null);
+
   return (
     <>
       <PageHeader variant="brand" />
@@ -43,7 +50,11 @@ export default async function OnboardingPage() {
           is_public: data?.is_public ?? true,
           onboarding_step: data?.onboarding_step ?? null,
         }}
-        stravaConfigured={await getStravaConfigured().catch(() => false)}
+        stravaConfigured={strava?.configured ?? (await getStravaConfigured().catch(() => false))}
+        stravaConnected={Boolean(strava?.connection)}
+        stravaCanRead={strava?.connection?.canReadActivities ?? false}
+        initialError={params.error ?? null}
+        justConnected={params.strava === "connected"}
       />
     </>
   );
