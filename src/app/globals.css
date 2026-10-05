@@ -2423,17 +2423,17 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 .pr-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pr-chip {
   min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-  gap: 2px; padding: 10px 14px; border: 2px solid var(--fg, #111); background: transparent; color: inherit;
+  gap: 2px; padding: 10px 14px; border: 2px solid var(--color-border); background: transparent; color: inherit;
   font: inherit; text-align: left; cursor: pointer;
   transition: transform var(--dur-fast, 140ms) var(--ease-spring, ease), box-shadow var(--dur-fast, 140ms);
 }
 .pr-chip span { font-weight: 800; letter-spacing: .02em; text-transform: uppercase; font-size: 14px; }
 .pr-chip em { font-style: normal; font-size: 20px; line-height: 1; opacity: .5; }
 .pr-chip strong { font-size: 18px; font-variant-numeric: tabular-nums; }
-.pr-chip.is-on { background: var(--lime, #d4ff3a); box-shadow: var(--shadow-hard, 4px 4px 0 #111); transform: translate(-2px, -2px); }
+.pr-chip.is-on { background: var(--color-bg-accent); box-shadow: var(--shadow-hard, 4px 4px 0 #111); transform: translate(-2px, -2px); }
 .pr-chip:active { transform: scale(.97); }
 .pr-dial-card {
-  border: 2px solid var(--fg, #111); padding: 16px; display: grid; gap: 12px;
+  border: 2px solid var(--color-border); padding: 16px; display: grid; gap: 12px;
   animation: onb-in 260ms var(--ease-spring, ease) both;
 }
 .pr-dial-head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -2446,10 +2446,10 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 .dial-unit { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .6; }
 .dial-sep { font-size: 40px; font-weight: 900; padding-bottom: 18px; }
 .dial-btn {
-  width: 56px; height: 48px; border: 2px solid var(--fg, #111); background: transparent; color: inherit;
+  width: 56px; height: 48px; border: 2px solid var(--color-border); background: transparent; color: inherit;
   font-size: 26px; font-weight: 800; cursor: pointer; touch-action: manipulation;
 }
-.dial-btn:active { background: var(--lime, #d4ff3a); transform: scale(.95); }
+.dial-btn:active { background: var(--color-bg-accent); transform: scale(.95); }
 .dial-pace { margin: 0; }
 .pr-row { display: grid; gap: 10px; }
 .pr-row-toggle {
@@ -2457,3 +2457,13 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
   background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0;
 }
 @media (prefers-reduced-motion: reduce) { .pr-dial-card { animation: none; } .pr-chip { transition: none; } }
+
+/* ---------- Create: thumb-first ---------- */
+.create-empty { margin: 4px var(--page-x) 20px; padding: 18px; border: 2px dashed var(--color-border); display: grid; gap: 6px; }
+.create-empty h2 { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 900; }
+.create-empty .lede { margin: 0; }
+.create-nav { grid-template-columns: minmax(96px, 1fr) 2fr; gap: 10px; }
+.create-nav .btn { min-height: 56px; }
+.create-submit { background: var(--color-bg-accent); color: var(--color-text-primary); border: 2px solid var(--color-border); box-shadow: var(--shadow-hard, 4px 4px 0 #000); font-weight: 900; letter-spacing: .02em; }
+.create-submit:active { transform: translate(2px, 2px); box-shadow: none; }
+.create-submit[aria-busy="true"] { opacity: .7; }
