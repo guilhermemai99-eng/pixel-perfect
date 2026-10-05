@@ -1,7 +1,6 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  createRootRouteWithContext,
+  createRootRoute,
   useRouter,
   HeadContent,
   Scripts,
@@ -59,7 +58,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -119,7 +118,11 @@ function useNavFace(): NavFace {
       if (cancelled) return;
       setFace(
         profile
-          ? { displayName: profile.display_name || "Runner", avatarPath: profile.avatar_path ?? null, userId: user.id }
+          ? {
+              displayName: profile.display_name || "Runner",
+              avatarPath: profile.avatar_path ?? null,
+              userId: user.id,
+            }
           : null,
       );
     })();
@@ -131,7 +134,6 @@ function useNavFace(): NavFace {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const face = useNavFace();
 
@@ -149,7 +151,8 @@ function RootComponent() {
     };
     window.addEventListener("unhandledrejection", onRejection);
     const { data: sub } = db.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") bumpRefresh();
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")
+        bumpRefresh();
     });
     return () => {
       window.removeEventListener("unhandledrejection", onRejection);
@@ -158,13 +161,13 @@ function RootComponent() {
   }, [router]);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <div className="shell">
         <PageStage>
           <Outlet />
         </PageStage>
       </div>
       <BottomNav face={face} />
-    </QueryClientProvider>
+    </>
   );
 }
