@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { EmptyState } from "@/app/components/empty-state";
 import { PageHeader } from "@/app/components/page-header";
-import { RunRow } from "@/app/components/run-row";
+import { MyRunList } from "@/app/components/my-run-list";
 import { SectionHeader } from "@/app/components/section-header";
 import { requireUser } from "@/lib/auth";
-import { loadMyRuns } from "@/lib/data/my-runs";
+import { loadMyRuns, parseMyRunsTab, runsForTab } from "@/lib/data/my-runs";
 import { createCtaLabel } from "@/lib/voice";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +16,9 @@ export default async function MyRunsPage({
 }) {
   await requireUser("/runs");
   const { tab: rawTab } = await searchParams;
-  const tab = rawTab === "created" || rawTab === "joined" ? rawTab : "upcoming";
-  const { upcoming, upcomingHosted, upcomingGoing } = await loadMyRuns();
-
-  const list =
-    tab === "created"
-      ? upcomingHosted
-      : tab === "joined"
-        ? upcomingGoing
-        : upcoming;
+  const tab = parseMyRunsTab(rawTab);
+  const bundle = await loadMyRuns();
+  const list = runsForTab(bundle, tab);
   const preview = list.slice(0, 5);
 
   return (
@@ -37,35 +31,20 @@ export default async function MyRunsPage({
       </section>
 
       <nav className="segmented" aria-label="Run filter">
-        <Link
-          className={tab === "upcoming" ? "segment active" : "segment"}
-          href="/runs"
-        >
+        <Link className={tab === "upcoming" ? "segment active" : "segment"} href="/runs">
           Upcoming
         </Link>
-        <Link
-          className={tab === "created" ? "segment active" : "segment"}
-          href="/runs?tab=created"
-        >
+        <Link className={tab === "created" ? "segment active" : "segment"} href="/runs?tab=created">
           Created
         </Link>
-        <Link
-          className={tab === "joined" ? "segment active" : "segment"}
-          href="/runs?tab=joined"
-        >
+        <Link className={tab === "joined" ? "segment active" : "segment"} href="/runs?tab=joined">
           Joined
         </Link>
       </nav>
 
       <section className="page-section">
         <SectionHeader
-          title={
-            tab === "created"
-              ? "Created"
-              : tab === "joined"
-                ? "Joined"
-                : "Upcoming"
-          }
+          title={tab === "created" ? "Created" : tab === "joined" ? "Joined" : "Upcoming"}
           meta={list.length ? String(list.length) : undefined}
         />
 
@@ -79,11 +58,7 @@ export default async function MyRunsPage({
             secondaryLabel="Discover"
           />
         ) : (
-          <div className="run-list">
-            {preview.map((run) => (
-              <RunRow key={run.id} run={run} ctaLabel="Open" />
-            ))}
-          </div>
+          <MyRunList runs={preview} />
         )}
 
         {list.length > 5 ? (

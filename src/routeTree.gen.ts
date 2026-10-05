@@ -15,7 +15,6 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiLocationsRouteImport } from './routes/api/locations'
-import { Route as DevSecurityRouteImport } from './routes/dev/security'
 import { Route as DiscoverIndexRouteImport } from './routes/discover/index'
 import { Route as DiscoverPeopleRouteImport } from './routes/discover/people'
 import { Route as DiscoverRunsRouteImport } from './routes/discover/runs'
@@ -71,11 +70,6 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 const ApiLocationsRoute = ApiLocationsRouteImport.update({
   id: '/api/locations',
   path: '/api/locations',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DevSecurityRoute = DevSecurityRouteImport.update({
-  id: '/dev/security',
-  path: '/dev/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiscoverIndexRoute = DiscoverIndexRouteImport.update({
@@ -218,7 +212,6 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/api/health': typeof ApiHealthRoute
   '/api/locations': typeof ApiLocationsRoute
-  '/dev/security': typeof DevSecurityRoute
   '/discover/people': typeof DiscoverPeopleRoute
   '/discover/runs': typeof DiscoverRunsRoute
   '/home/friends': typeof HomeFriendsRoute
@@ -253,7 +246,6 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/api/health': typeof ApiHealthRoute
   '/api/locations': typeof ApiLocationsRoute
-  '/dev/security': typeof DevSecurityRoute
   '/discover/people': typeof DiscoverPeopleRoute
   '/discover/runs': typeof DiscoverRunsRoute
   '/home/friends': typeof HomeFriendsRoute
@@ -289,7 +281,6 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/api/health': typeof ApiHealthRoute
   '/api/locations': typeof ApiLocationsRoute
-  '/dev/security': typeof DevSecurityRoute
   '/discover/people': typeof DiscoverPeopleRoute
   '/discover/runs': typeof DiscoverRunsRoute
   '/home/friends': typeof HomeFriendsRoute
@@ -326,7 +317,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/api/health'
     | '/api/locations'
-    | '/dev/security'
     | '/discover/people'
     | '/discover/runs'
     | '/home/friends'
@@ -361,7 +351,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/api/health'
     | '/api/locations'
-    | '/dev/security'
     | '/discover/people'
     | '/discover/runs'
     | '/home/friends'
@@ -396,7 +385,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/api/health'
     | '/api/locations'
-    | '/dev/security'
     | '/discover/people'
     | '/discover/runs'
     | '/home/friends'
@@ -432,7 +420,6 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLocationsRoute: typeof ApiLocationsRoute
-  DevSecurityRoute: typeof DevSecurityRoute
   DiscoverPeopleRoute: typeof DiscoverPeopleRoute
   DiscoverRunsRoute: typeof DiscoverRunsRoute
   HomeFriendsRoute: typeof HomeFriendsRoute
@@ -503,13 +490,6 @@ declare module '@tanstack/react-router' {
       path: '/api/locations'
       fullPath: '/api/locations'
       preLoaderRoute: typeof ApiLocationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dev/security': {
-      id: '/dev/security'
-      path: '/dev/security'
-      fullPath: '/dev/security'
-      preLoaderRoute: typeof DevSecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/discover/': {
@@ -704,7 +684,6 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLocationsRoute: ApiLocationsRoute,
-  DevSecurityRoute: DevSecurityRoute,
   DiscoverPeopleRoute: DiscoverPeopleRoute,
   DiscoverRunsRoute: DiscoverRunsRoute,
   HomeFriendsRoute: HomeFriendsRoute,

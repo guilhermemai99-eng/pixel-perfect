@@ -5,23 +5,14 @@ import { RunCard } from "@/app/components/run-card";
 import { SectionHeader } from "@/app/components/section-header";
 import { Avatar } from "@/app/components/avatar";
 import { ProfileLink } from "@/app/components/profile-link";
-import type { AvatarFace } from "@/lib/avatar";
 import { getUser } from "@/lib/auth";
-import { DEMO_RUNS } from "@/lib/data/mock-runs";
-import { loadGoingFacesByRun } from "@/lib/going-faces";
-import {
-  rankRunnerMatches,
-  type MatchCandidate,
-} from "@/lib/runner-match";
-import {
-  listJoinableRuns,
-  normalizeLocationQuery,
-  type JoinableRun,
-} from "@/lib/runs";
+import { loadDiscoverLiveRuns } from "@/lib/data/discover-runs";
+import { rankRunnerMatches, type MatchCandidate } from "@/lib/runner-match";
+import { normalizeLocationQuery, type JoinableRun } from "@/lib/runs";
 import { loadJoinedRunIds } from "@/lib/joined-runs";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
-import { createCtaLabel } from "@/lib/voice";
+import type { AvatarFace } from "@/lib/avatar";
+import { createCtaLabel, runsLoadBody, runsLoadTitle } from "@/lib/voice";
 import { LocationPickerBar } from "./location-picker-bar";
 
 export const dynamic = "force-dynamic";
@@ -39,42 +30,14 @@ export default async function DiscoverPage({
 }) {
   const { q: rawQuery } = await searchParams;
   const query = normalizeLocationQuery(rawQuery);
-  const { runs, error } = await listJoinableRuns(query || undefined);
+  const { runs, facesByRun, error } = await loadDiscoverLiveRuns(query || undefined);
 
-  let facesByRun = new Map<string, AvatarFace[]>();
-  if (!error && runs.length > 0 && hasPublicSupabaseEnv()) {
-    try {
-      const supabase = await createClient();
-      facesByRun = await loadGoingFacesByRun(
-        supabase,
-        runs.map((run) => run.id),
-        3,
-      );
-    } catch (facesError) {
-      console.error("discover faces failed", facesError);
-    }
-  }
-
-  const useDemo = Boolean(error) || runs.length === 0;
-  let items: DiscoverItem[];
-
-  if (useDemo) {
-    items = DEMO_RUNS.filter((run) => {
-      if (!query) return true;
-      const hay =
-        `${run.location_name} ${run.municipality ?? ""} ${run.title}`.toLowerCase();
-      return hay.includes(query.toLowerCase());
-    }).map((run) => ({
-      run,
-      faces: run.faces,
-      vibe: run.vibe,
-    }));
-  } else {
-    items = runs.map((run) => ({
-      run,
-      faces: facesByRun.get(run.id) ?? [],
-    }));
-  }
+  const items: DiscoverItem[] = error
+    ? []
+    : runs.map((run) => ({
+        run,
+        faces: facesByRun.get(run.id) ?? [],
+      }));
 
   // Progressive: few on Discover; full list on /discover/runs
   const runPreview = items.slice(0, 3);
@@ -130,23 +93,26 @@ export default async function DiscoverPage({
         <LocationPickerBar current={query} />
       </div>
 
-      {useDemo && items.length > 0 ? (
-        <p className="home-demo-banner" role="status">
-          Live list quiet — showing demo runs.
-        </p>
-      ) : null}
-
       <section className="page-section">
         <SectionHeader
           title="Runs near you"
-          meta={
-            items.length
-              ? `${items.length}`
+          meta={items.length ? `${items.length}` : undefined}
+          href={
+            items.length > 3
+              ? `/discover/runs${query ? `?q=${encodeURIComponent(query)}` : ""}`
               : undefined
           }
-          href={items.length > 3 ? `/discover/runs${query ? `?q=${encodeURIComponent(query)}` : ""}` : undefined}
         />
-        {runPreview.length === 0 ? (
+        {error ? (
+          <EmptyState
+            title={runsLoadTitle()}
+            body={runsLoadBody()}
+            primaryHref={query ? `/discover?q=${encodeURIComponent(query)}` : "/discover"}
+            primaryLabel="Try again"
+            secondaryHref="/runs/new"
+            secondaryLabel={createCtaLabel()}
+          />
+        ) : runPreview.length === 0 ? (
           <EmptyState
             title="NOTHING HERE YET."
             body="Try another location — or plant the first run."
@@ -163,7 +129,6 @@ export default async function DiscoverPage({
                 run={item.run}
                 faces={item.faces}
                 vibe={item.vibe}
-                demo={useDemo}
                 index={index}
                 compact
                 joined={joinedIds.has(item.run.id)}

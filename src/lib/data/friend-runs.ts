@@ -1,13 +1,7 @@
 import type { AvatarFace } from "@/lib/avatar";
 import { getUser } from "@/lib/auth";
 import { loadGoingFacesByRun } from "@/lib/going-faces";
-import {
-  JOINABLE_RUN_COLUMNS,
-  JOINABLE_RUN_COLUMNS_MIN,
-  JOINABLE_RUN_COLUMNS_WITH_COUNTS,
-  toJoinableRuns,
-  type JoinableRun,
-} from "@/lib/runs";
+import { JOINABLE_RUN_COLUMNS, toJoinableRuns, type JoinableRun } from "@/lib/runs";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
 
 export type FriendRunItem = {
@@ -23,8 +17,6 @@ export type FriendRunsResult = {
 };
 
 const WITH_HOST = `${JOINABLE_RUN_COLUMNS}, host_id`;
-const WITH_HOST_COUNTS = `${JOINABLE_RUN_COLUMNS_WITH_COUNTS}, host_id`;
-const WITH_HOST_MIN = `${JOINABLE_RUN_COLUMNS_MIN}, host_id`;
 
 /**
  * HOME social world: upcoming runs that people I follow are hosting or going to.
@@ -78,31 +70,8 @@ export async function loadFriendRuns(limit = 12): Promise<FriendRunsResult> {
     .order("starts_at", { ascending: true })
     .limit(limit);
 
-  let hostedRows = hosted.data as Record<string, unknown>[] | null;
-  if (hosted.error) {
-    const fallback = await supabase
-      .from("social_runs")
-      .select(WITH_HOST_COUNTS)
-      .in("host_id", friendIds)
-      .eq("status", "scheduled")
-      .gt("starts_at", now)
-      .order("starts_at", { ascending: true })
-      .limit(limit);
-    hostedRows = (
-      fallback.error
-        ? (
-            await supabase
-              .from("social_runs")
-              .select(WITH_HOST_MIN)
-              .in("host_id", friendIds)
-              .eq("status", "scheduled")
-              .gt("starts_at", now)
-              .order("starts_at", { ascending: true })
-              .limit(limit)
-          ).data
-        : fallback.data
-    ) as Record<string, unknown>[] | null;
-  }
+  if (hosted.error) console.error("friend hosted runs failed", hosted.error);
+  const hostedRows = hosted.error ? [] : ((hosted.data ?? []) as Record<string, unknown>[]);
 
   for (const row of hostedRows ?? []) {
     remember(String(row.id), String(row.host_id));
@@ -118,9 +87,7 @@ export async function loadFriendRuns(limit = 12): Promise<FriendRunsResult> {
     remember(row.social_run_id as string, row.user_id as string);
   }
 
-  const goingRunIds = [
-    ...new Set((rsvps ?? []).map((row) => row.social_run_id as string)),
-  ];
+  const goingRunIds = [...new Set((rsvps ?? []).map((row) => row.social_run_id as string))];
 
   let goingRows: unknown = [];
   if (goingRunIds.length > 0) {
@@ -132,33 +99,17 @@ export async function loadFriendRuns(limit = 12): Promise<FriendRunsResult> {
       .gt("starts_at", now)
       .order("starts_at", { ascending: true })
       .limit(limit);
-    goingRows = going.error
-      ? (
-          await supabase
-            .from("social_runs")
-            .select(JOINABLE_RUN_COLUMNS_MIN)
-            .in("id", goingRunIds)
-            .eq("status", "scheduled")
-            .gt("starts_at", now)
-            .order("starts_at", { ascending: true })
-            .limit(limit)
-        ).data
-      : going.data;
+    if (going.error) console.error("friend going runs failed", going.error);
+    goingRows = going.error ? [] : going.data;
   }
 
   const byId = new Map<string, JoinableRun>();
-  for (const run of [
-    ...toJoinableRuns(hostedRows),
-    ...toJoinableRuns(goingRows),
-  ]) {
+  for (const run of [...toJoinableRuns(hostedRows), ...toJoinableRuns(goingRows)]) {
     byId.set(run.id, run);
   }
 
   const runs = [...byId.values()]
-    .sort(
-      (a, b) =>
-        new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
-    )
+    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())
     .slice(0, limit);
 
   let facesByRun = new Map<string, AvatarFace[]>();

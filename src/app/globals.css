@@ -1,3 +1,4 @@
+/* PULSE design system. Product screens load this file. src/styles.css is not part of the product. */
 :root {
   /* PULSE foundations — Figma PULSE-Home / 00 — Foundations */
   --color-bg-canvas: #f5f3ee;
@@ -2362,10 +2363,6 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 .empty-actions .btn { width: 100%; justify-self: stretch; min-height: 56px; font-size: 14px; }
 .empty-actions .btn.primary { box-shadow: var(--shadow-hard, 4px 4px 0 var(--color-text-primary)); }
 .empty-actions .btn.primary:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--color-text-primary); }
-@media (min-width: 720px) {
-  .empty-actions { grid-template-columns: repeat(2, max-content); }
-  .empty-actions .btn { width: auto; }
-}
 .btn { transition: background var(--dur-fast) var(--ease-out), transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 
@@ -2409,10 +2406,6 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
 .identity-panel-title { font-size: clamp(26px, 8vw, 34px); letter-spacing: -0.04em; }
 .identity-panel .form-actions { display: grid; grid-template-columns: 1fr; }
 .identity-panel .form-actions .btn { width: 100%; min-height: 52px; }
-@media (min-width: 720px) {
-  .identity-panel .form-actions { display: flex; }
-  .identity-panel .form-actions .btn { width: auto; }
-}
 @media (prefers-reduced-motion: reduce) {
   .settings-row { animation: none; transition: none; }
   .settings-row:active { transform: none; }

@@ -47,10 +47,6 @@ export function runsLoadBody(): string {
   return "Try again in a moment — or create one while you wait.";
 }
 
-export function demoBannerCopy(): string {
-  return "Demo community — live runs appear when the backend is up.";
-}
-
 export function joinCtaLabel(): string {
   return "I'M IN";
 }
