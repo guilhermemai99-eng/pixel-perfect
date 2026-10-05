@@ -2457,3 +2457,13 @@ input, textarea, select { scroll-margin-bottom: calc(var(--nav-h) + 24px); }
   background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0;
 }
 @media (prefers-reduced-motion: reduce) { .pr-dial-card { animation: none; } .pr-chip { transition: none; } }
+
+/* ---------- Create: thumb-first ---------- */
+.create-empty { margin: 4px var(--page-x) 20px; padding: 18px; border: 2px dashed var(--color-border); display: grid; gap: 6px; }
+.create-empty h2 { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 900; }
+.create-empty .lede { margin: 0; }
+.create-nav { grid-template-columns: minmax(96px, 1fr) 2fr; gap: 10px; }
+.create-nav .btn { min-height: 56px; }
+.create-submit { background: var(--color-bg-accent); color: var(--color-text-primary); border: 2px solid var(--color-border); box-shadow: var(--shadow-hard, 4px 4px 0 #000); font-weight: 900; letter-spacing: .02em; }
+.create-submit:active { transform: translate(2px, 2px); box-shadow: none; }
+.create-submit[aria-busy="true"] { opacity: .7; }

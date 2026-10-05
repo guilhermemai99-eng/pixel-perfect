@@ -1,4 +1,5 @@
 "use client";
+import { useFormStatus } from "react-dom";
 
 import { useRef, useState } from "react";
 import { createRun } from "@/app/actions/runs";
@@ -140,15 +141,22 @@ export function CreateRunForm({ error }: { error?: string }) {
           <span />
         )}
         {step < last ? (
-          <button className="btn primary" type="button" onClick={next}>
-            Next
+          <button className="btn primary btn-xl create-next" type="button" onClick={next}>
+            Next →
           </button>
         ) : (
-          <button className="btn primary btn-xl" type="submit">
-            Create run
-          </button>
+          <CreateSubmit />
         )}
       </div>
     </form>
+  );
+}
+
+function CreateSubmit() {
+  const { pending } = useFormStatus();
+  return (
+    <button className="btn primary btn-xl create-submit" type="submit" disabled={pending} aria-busy={pending}>
+      {pending ? "Creating…" : "Create run ✓"}
+    </button>
   );
 }
