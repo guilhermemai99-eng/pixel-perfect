@@ -5,18 +5,16 @@ import { ProfileLink } from "@/app/components/profile-link";
 import { PageHeader } from "@/app/components/page-header";
 import { getUser } from "@/lib/auth";
 import type { AvatarFace } from "@/lib/avatar";
-import { DEMO_RUNS } from "@/lib/data/mock-runs";
 import { formatRunDateTime } from "@/lib/format";
 import { loadGoingFacesForRun } from "@/lib/going-faces";
 import { formatPaceBand } from "@/lib/pace";
-import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
 import {
   publicRunPlace,
   readLocationFields,
   runIsJoinable,
   SOCIAL_RUN_LOCATION_COLUMNS,
 } from "@/lib/runs";
-import { createCtaLabel, demoBannerCopy, goingLine } from "@/lib/voice";
+import { goingLine } from "@/lib/voice";
 import { HostControls } from "./host-controls";
 import { RsvpControls } from "./rsvp-controls";
 
@@ -37,24 +35,6 @@ export default async function RunDetailPage({
 }) {
   const { id } = await params;
   const { error: queryError, created } = await searchParams;
-
-  const demoRun = DEMO_RUNS.find((item) => item.id === id) ?? null;
-  const isDemo = Boolean(demoRun);
-
-  if (!hasPublicSupabaseEnv() && !demoRun) {
-    return (
-      <>
-        <PageHeader variant="back" title="Back" backHref="/" />
-        <div className="empty-state">
-          <h2>Well. That didn&apos;t run.</h2>
-          <p className="lede">Try again in a moment.</p>
-          <Link className="btn primary btn-xl" href="/runs/new">
-            {createCtaLabel()}
-          </Link>
-        </div>
-      </>
-    );
-  }
 
   type DetailRun = {
     id: string;
@@ -78,35 +58,11 @@ export default async function RunDetailPage({
     longitude: number | null;
   };
 
-  let run: DetailRun | null = demoRun
-    ? {
-        id: demoRun.id,
-        host_id: demoRun.faces[0]?.userId ?? "demo-host",
-        title: demoRun.title,
-        description: null,
-        location_name: demoRun.location_name,
-        meeting_point: demoRun.meeting_point,
-        starts_at: demoRun.starts_at,
-        distance_m: demoRun.distance_m,
-        pace_min_seconds_per_km: demoRun.pace_min_seconds_per_km,
-        pace_max_seconds_per_km: demoRun.pace_max_seconds_per_km,
-        status: "scheduled",
-        organizer_name: demoRun.organizer_name,
-        going_count: demoRun.going_count,
-        location_type: demoRun.location_type,
-        country: demoRun.country,
-        district: demoRun.district,
-        municipality: demoRun.municipality,
-        latitude: demoRun.latitude,
-        longitude: demoRun.longitude,
-      }
-    : null;
+  let run: DetailRun | null = null;
 
-  const { supabase, user } = hasPublicSupabaseEnv()
-    ? await getUser()
-    : { supabase: null, user: null };
+  const { supabase, user } = await getUser();
 
-  if (!run && supabase) {
+  if (supabase) {
     const fullSelect =
       `id, host_id, title, description, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, status, organizer_name, going_count, ${SOCIAL_RUN_LOCATION_COLUMNS}`;
     const withCountsSelect =
@@ -166,7 +122,7 @@ export default async function RunDetailPage({
   });
   const isHost = Boolean(user && run.host_id === user.id);
   let going = false;
-  if (user && supabase && !isDemo) {
+  if (user && supabase) {
     const { data: participation } = await supabase
       .from("social_run_participants")
       .select("rsvp_status")
@@ -189,10 +145,7 @@ export default async function RunDetailPage({
 
   let host: AvatarFace | null = null;
   let participants: AvatarFace[] = [];
-  if (isDemo && demoRun) {
-    participants = demoRun.faces;
-    host = demoRun.faces[0] ?? null;
-  } else if (supabase) {
+  if (supabase) {
     const faces = await loadGoingFacesForRun(supabase, id);
     host = faces.host;
     participants = faces.participants;
@@ -214,12 +167,6 @@ export default async function RunDetailPage({
   return (
     <>
       <PageHeader variant="back" title="Back" backHref="/" />
-
-      {isDemo ? (
-        <p className="home-demo-banner" role="status">
-          {demoBannerCopy()}
-        </p>
-      ) : null}
 
       {created ? (
         <p className="run-ready" role="status">RUN READY. ✓</p>
@@ -331,23 +278,17 @@ export default async function RunDetailPage({
         {queryError ? <p className="form-error">{queryError}</p> : null}
 
         <div className="run-event-actions">
-          {isDemo ? (
-            <Link className="btn primary btn-xl run-join-cta" href="/runs/new">
-              {createCtaLabel()}
-            </Link>
-          ) : null}
-
-          {!isDemo && joinable && !user ? (
+          {joinable && !user ? (
             <Link className="btn primary btn-xl run-join-cta" href={loginHref}>
               I&apos;M IN
             </Link>
           ) : null}
 
-          {!isDemo && user && run.status === "scheduled" && (joinable || going) ? (
+          {user && run.status === "scheduled" && (joinable || going) ? (
             <RsvpControls runId={id} going={going} />
           ) : null}
 
-          {!isDemo && isHost && run.status === "scheduled" ? (
+          {isHost && run.status === "scheduled" ? (
             <HostControls runId={id} />
           ) : null}
         </div>
@@ -356,7 +297,7 @@ export default async function RunDetailPage({
           <p className="lede">This run is cancelled.</p>
         ) : null}
 
-        {!isDemo && !joinable && !going && run.status === "scheduled" ? (
+        {!joinable && !going && run.status === "scheduled" ? (
           <p className="lede">This run is no longer joinable.</p>
         ) : null}
       </article>
