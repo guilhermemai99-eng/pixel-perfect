@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { PhotoViewer } from "@/app/components/photo-viewer";
+import { supabase } from "@/integrations/supabase/client";
 import {
   AVATAR_SIZE_PX,
   avatarPublicUrl,
@@ -11,13 +12,7 @@ import {
 import { identitySeed, initialsFromName } from "@/lib/identity-mark";
 import { publicSupabaseEnv } from "@/lib/supabase/env";
 
-function IdentityMark({
-  userId,
-  name,
-}: {
-  userId?: string | null;
-  name: string;
-}) {
+function IdentityMark({ userId, name }: { userId?: string | null; name: string }) {
   const seed = identitySeed(userId || name || "pulse");
   const initials = initialsFromName(name);
   const clipId = `pulse-mark-${useId().replace(/:/g, "")}`;
@@ -72,13 +67,7 @@ function IdentityMark({
             fill="#000"
           />
         ))}
-        <rect
-          x={accent.x}
-          y={accent.y}
-          width={accent.w}
-          height={accent.h}
-          fill="#d6ff2e"
-        />
+        <rect x={accent.x} y={accent.y} width={accent.w} height={accent.h} fill="#d6ff2e" />
         <text
           x="50"
           y="54"
@@ -109,6 +98,45 @@ export type AvatarProps = {
   expandable?: boolean;
 };
 
+function useAuthorizedImage(src: string | null) {
+  const [state, setState] = useState<{ src: string | null; url: string | null; failed: boolean }>({
+    src: null,
+    url: null,
+    failed: false,
+  });
+
+  useEffect(() => {
+    if (!src) return;
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      const response = await fetch(src, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok || cancelled) {
+        if (!cancelled) setState({ src, url: null, failed: true });
+        return;
+      }
+      const blob = await response.blob();
+      if (cancelled) return;
+      objectUrl = URL.createObjectURL(blob);
+      setState({ src, url: objectUrl, failed: false });
+    })().catch(() => {
+      if (!cancelled) setState({ src, url: null, failed: true });
+    });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [src]);
+
+  if (!src) return { url: null, pending: false, failed: false };
+  if (state.src !== src) return { url: null, pending: true, failed: false };
+  return { url: state.url, pending: !state.failed && !state.url, failed: state.failed };
+}
+
 function supabaseUrlSafe() {
   try {
     return publicSupabaseEnv().url;
@@ -129,22 +157,20 @@ export function Avatar({
 }: AvatarProps) {
   const px = AVATAR_SIZE_PX[size];
   const storageSize = displayToStorageSize(size);
-  const src = avatarPath
-    ? avatarPublicUrl(supabaseUrlSafe(), avatarPath, storageSize)
-    : null;
-  const fullSrc = avatarPath
-    ? avatarPublicUrl(supabaseUrlSafe(), avatarPath, "xl")
-    : null;
-  const [broken, setBroken] = useState(false);
+  const src = avatarPath ? avatarPublicUrl(supabaseUrlSafe(), avatarPath, storageSize) : null;
+  const fullSrc = avatarPath ? avatarPublicUrl(supabaseUrlSafe(), avatarPath, "xl") : null;
   const [open, setOpen] = useState(false);
-  const showPhoto = Boolean(src) && !broken && !loading;
+  const photo = useAuthorizedImage(src);
+  const viewer = useAuthorizedImage(open ? fullSrc : null);
+  const showPhoto = Boolean(photo.url) && !loading;
+  const showLoading = loading || photo.pending;
 
   const body = (
     <span
       className={[
         "avatar",
         `avatar-${size}`,
-        !showPhoto && !loading ? "avatar-identity-wrap" : null,
+        !showPhoto && !showLoading ? "avatar-identity-wrap" : null,
         className,
       ]
         .filter(Boolean)
@@ -154,20 +180,18 @@ export function Avatar({
       aria-label={expandable ? undefined : alt}
       aria-hidden={alt || expandable ? undefined : true}
     >
-      {loading ? (
+      {showLoading ? (
         <span className="avatar-loading" aria-hidden>
           …
         </span>
       ) : showPhoto ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           className="avatar-photo"
-          src={src!}
+          src={photo.url!}
           alt=""
           width={px}
           height={px}
           decoding="async"
-          onError={() => setBroken(true)}
         />
       ) : (
         <IdentityMark userId={userId} name={name} />
@@ -189,7 +213,7 @@ export function Avatar({
       </button>
       <PhotoViewer
         open={open}
-        src={fullSrc}
+        src={viewer.url}
         fallback={
           <span className="photo-viewer-fallback" style={{ width: 280, height: 280 }}>
             <IdentityMark userId={userId} name={name} />
