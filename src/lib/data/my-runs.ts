@@ -1,12 +1,6 @@
 import type { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/auth";
-import {
-  JOINABLE_RUN_COLUMNS,
-  JOINABLE_RUN_COLUMNS_MIN,
-  JOINABLE_RUN_COLUMNS_WITH_COUNTS,
-  toJoinableRuns,
-  type JoinableRun,
-} from "@/lib/runs";
+import { JOINABLE_RUN_COLUMNS, toJoinableRuns, type JoinableRun } from "@/lib/runs";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -17,35 +11,19 @@ export type MyRunsBundle = {
   upcoming: JoinableRun[];
 };
 
-async function selectUpcomingByHost(
-  supabase: Supabase,
-  userId: string,
-  now: string,
-) {
-  const full = await supabase
+async function selectUpcomingByHost(supabase: Supabase, userId: string, now: string) {
+  const { data, error } = await supabase
     .from("social_runs")
     .select(JOINABLE_RUN_COLUMNS)
     .eq("host_id", userId)
     .eq("status", "scheduled")
     .gt("starts_at", now)
     .order("starts_at", { ascending: true });
-  if (!full.error) return toJoinableRuns(full.data);
-  const counts = await supabase
-    .from("social_runs")
-    .select(JOINABLE_RUN_COLUMNS_WITH_COUNTS)
-    .eq("host_id", userId)
-    .eq("status", "scheduled")
-    .gt("starts_at", now)
-    .order("starts_at", { ascending: true });
-  if (!counts.error) return toJoinableRuns(counts.data);
-  const min = await supabase
-    .from("social_runs")
-    .select(JOINABLE_RUN_COLUMNS_MIN)
-    .eq("host_id", userId)
-    .eq("status", "scheduled")
-    .gt("starts_at", now)
-    .order("starts_at", { ascending: true });
-  return toJoinableRuns(min.data);
+  if (error) {
+    console.error("my hosted runs failed", error);
+    return [];
+  }
+  return toJoinableRuns(data);
 }
 
 export async function loadMyRuns(): Promise<MyRunsBundle> {
@@ -75,32 +53,21 @@ export async function loadMyRuns(): Promise<MyRunsBundle> {
 
   let going: JoinableRun[] = [];
   if (goingIds.length > 0) {
-    const full = await supabase
+    const { data, error } = await supabase
       .from("social_runs")
       .select(JOINABLE_RUN_COLUMNS)
       .in("id", goingIds)
       .eq("status", "scheduled")
       .gt("starts_at", now)
       .order("starts_at", { ascending: true });
-    if (!full.error) {
-      going = toJoinableRuns(full.data);
-    } else {
-      const min = await supabase
-        .from("social_runs")
-        .select(JOINABLE_RUN_COLUMNS_MIN)
-        .in("id", goingIds)
-        .eq("status", "scheduled")
-        .gt("starts_at", now)
-        .order("starts_at", { ascending: true });
-      going = toJoinableRuns(min.data);
-    }
+    if (error) console.error("my going runs failed", error);
+    going = error ? [] : toJoinableRuns(data);
   }
 
   const byId = new Map<string, JoinableRun>();
   for (const run of [...hosted, ...going]) byId.set(run.id, run);
   const upcoming = [...byId.values()].sort(
-    (a, b) =>
-      new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
+    (a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
   );
 
   return { upcomingHosted: hosted, upcomingGoing: going, upcoming };

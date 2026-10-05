@@ -5,21 +5,13 @@ import { RunCard } from "@/app/components/run-card";
 import { SectionHeader } from "@/app/components/section-header";
 import { Avatar } from "@/app/components/avatar";
 import { ProfileLink } from "@/app/components/profile-link";
-import type { AvatarFace } from "@/lib/avatar";
 import { getUser } from "@/lib/auth";
-import { loadGoingFacesByRun } from "@/lib/going-faces";
-import {
-  rankRunnerMatches,
-  type MatchCandidate,
-} from "@/lib/runner-match";
-import {
-  listJoinableRuns,
-  normalizeLocationQuery,
-  type JoinableRun,
-} from "@/lib/runs";
+import { loadDiscoverLiveRuns } from "@/lib/data/discover-runs";
+import { rankRunnerMatches, type MatchCandidate } from "@/lib/runner-match";
+import { normalizeLocationQuery, type JoinableRun } from "@/lib/runs";
 import { loadJoinedRunIds } from "@/lib/joined-runs";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import type { AvatarFace } from "@/lib/avatar";
 import { createCtaLabel, runsLoadBody, runsLoadTitle } from "@/lib/voice";
 import { LocationPickerBar } from "./location-picker-bar";
 
@@ -38,21 +30,7 @@ export default async function DiscoverPage({
 }) {
   const { q: rawQuery } = await searchParams;
   const query = normalizeLocationQuery(rawQuery);
-  const { runs, error } = await listJoinableRuns(query || undefined);
-
-  let facesByRun = new Map<string, AvatarFace[]>();
-  if (!error && runs.length > 0 && hasPublicSupabaseEnv()) {
-    try {
-      const supabase = await createClient();
-      facesByRun = await loadGoingFacesByRun(
-        supabase,
-        runs.map((run) => run.id),
-        3,
-      );
-    } catch (facesError) {
-      console.error("discover faces failed", facesError);
-    }
-  }
+  const { runs, facesByRun, error } = await loadDiscoverLiveRuns(query || undefined);
 
   const items: DiscoverItem[] = error
     ? []
@@ -118,12 +96,12 @@ export default async function DiscoverPage({
       <section className="page-section">
         <SectionHeader
           title="Runs near you"
-          meta={
-            items.length
-              ? `${items.length}`
+          meta={items.length ? `${items.length}` : undefined}
+          href={
+            items.length > 3
+              ? `/discover/runs${query ? `?q=${encodeURIComponent(query)}` : ""}`
               : undefined
           }
-          href={items.length > 3 ? `/discover/runs${query ? `?q=${encodeURIComponent(query)}` : ""}` : undefined}
         />
         {error ? (
           <EmptyState

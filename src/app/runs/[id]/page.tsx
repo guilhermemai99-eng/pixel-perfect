@@ -63,51 +63,15 @@ export default async function RunDetailPage({
   const { supabase, user } = await getUser();
 
   if (supabase) {
-    const fullSelect =
-      `id, host_id, title, description, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, status, organizer_name, going_count, ${SOCIAL_RUN_LOCATION_COLUMNS}`;
-    const withCountsSelect =
-      "id, host_id, title, description, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, status, organizer_name, going_count";
-    const minSelect =
-      "id, host_id, title, description, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, status, organizer_name";
-
-    const emptyLocation = {
-      location_type: null,
-      country: null,
-      district: null,
-      municipality: null,
-      latitude: null,
-      longitude: null,
-    };
-
-    let { data } = await supabase
+    const { data, error } = await supabase
       .from("social_runs")
-      .select(fullSelect)
+      .select(
+        `id, host_id, title, description, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, status, organizer_name, going_count, ${SOCIAL_RUN_LOCATION_COLUMNS}`,
+      )
       .eq("id", id)
       .maybeSingle();
-
-    if (!data) {
-      const withCounts = await supabase
-        .from("social_runs")
-        .select(withCountsSelect)
-        .eq("id", id)
-        .maybeSingle();
-      data = withCounts.data
-        ? { ...withCounts.data, ...emptyLocation }
-        : null;
-    }
-
-    if (!data) {
-      const fallback = await supabase
-        .from("social_runs")
-        .select(minSelect)
-        .eq("id", id)
-        .maybeSingle();
-      data = fallback.data
-        ? { ...fallback.data, going_count: null, ...emptyLocation }
-        : null;
-    }
-
-    run = data as DetailRun | null;
+    if (error) console.error("run detail failed", error);
+    run = error ? null : (data as DetailRun | null);
   }
 
   if (!run) notFound();
@@ -132,8 +96,7 @@ export default async function RunDetailPage({
     going = participation?.rsvp_status === "going";
   }
 
-  let goingCount =
-    typeof run.going_count === "number" ? run.going_count : null;
+  let goingCount = typeof run.going_count === "number" ? run.going_count : null;
   if (goingCount === null && isHost && supabase) {
     const { count, error } = await supabase
       .from("social_run_participants")
@@ -169,17 +132,25 @@ export default async function RunDetailPage({
       <PageHeader variant="back" title="Back" backHref="/" />
 
       {created ? (
-        <p className="run-ready" role="status">RUN READY. ✓</p>
+        <p className="run-ready" role="status">
+          RUN READY. ✓
+        </p>
       ) : null}
 
       <article className={going ? "run-event is-going" : "run-event"}>
         {run.status === "cancelled" ? <p className="meta">Cancelled</p> : null}
 
         <div className="run-event-hero">
-          {going ? <p className="run-going-tag" role="status">YOU&apos;RE GOING ✓</p> : null}
+          {going ? (
+            <p className="run-going-tag" role="status">
+              YOU&apos;RE GOING ✓
+            </p>
+          ) : null}
           <p className="run-card-when">{formatRunDateTime(run.starts_at)}</p>
           <div className="run-event-distance">
-            <span className="run-card-km" style={{ viewTransitionName: `run-km-${id}` }}>{value}</span>
+            <span className="run-card-km" style={{ viewTransitionName: `run-km-${id}` }}>
+              {value}
+            </span>
             <span className="run-card-unit">{unit}</span>
           </div>
           <h1 className="run-event-title">{run.title}</h1>
@@ -202,9 +173,7 @@ export default async function RunDetailPage({
           </div>
           <div>
             <dt>Expected pace</dt>
-            <dd>
-              {formatPaceBand(run.pace_min_seconds_per_km, run.pace_max_seconds_per_km)}
-            </dd>
+            <dd>{formatPaceBand(run.pace_min_seconds_per_km, run.pace_max_seconds_per_km)}</dd>
           </div>
           <div>
             <dt>Runners</dt>
@@ -244,7 +213,10 @@ export default async function RunDetailPage({
         {run.description ? <p className="lede">{run.description}</p> : null}
 
         <section className="run-event-people">
-          <div className="home-board-head" style={{ borderTop: "none", paddingLeft: 0, paddingRight: 0 }}>
+          <div
+            className="home-board-head"
+            style={{ borderTop: "none", paddingLeft: 0, paddingRight: 0 }}
+          >
             <h2>{social ?? "Participants"}</h2>
           </div>
           {participants.length > 0 ? (
@@ -288,14 +260,10 @@ export default async function RunDetailPage({
             <RsvpControls runId={id} going={going} />
           ) : null}
 
-          {isHost && run.status === "scheduled" ? (
-            <HostControls runId={id} />
-          ) : null}
+          {isHost && run.status === "scheduled" ? <HostControls runId={id} /> : null}
         </div>
 
-        {run.status === "cancelled" ? (
-          <p className="lede">This run is cancelled.</p>
-        ) : null}
+        {run.status === "cancelled" ? <p className="lede">This run is cancelled.</p> : null}
 
         {!joinable && !going && run.status === "scheduled" ? (
           <p className="lede">This run is no longer joinable.</p>

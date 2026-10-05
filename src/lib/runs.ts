@@ -6,12 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 export const JOINABLE_RUN_COLUMNS =
   "id, title, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, organizer_name, going_count, location_type, country, district, municipality, latitude, longitude";
 
-export const JOINABLE_RUN_COLUMNS_WITH_COUNTS =
-  "id, title, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, organizer_name, going_count";
-
-export const JOINABLE_RUN_COLUMNS_MIN =
-  "id, title, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km";
-
 export const SOCIAL_RUN_LOCATION_COLUMNS =
   "location_type, country, district, municipality, latitude, longitude";
 
@@ -54,10 +48,7 @@ export function toJoinableRuns(rows: unknown): JoinableRun[] {
     .map(asJoinableRun);
 }
 
-export function runIsJoinable(
-  run: { status: string; starts_at: string },
-  now = new Date(),
-) {
+export function runIsJoinable(run: { status: string; starts_at: string }, now = new Date()) {
   return run.status === "scheduled" && new Date(run.starts_at) > now;
 }
 
@@ -71,8 +62,7 @@ export function readLocationFields(row: Record<string, unknown>): {
 } {
   const locationType = row.location_type;
   return {
-    location_type:
-      locationType === "gps" || locationType === "selected" ? locationType : null,
+    location_type: locationType === "gps" || locationType === "selected" ? locationType : null,
     country: optionalString(row.country),
     district: optionalString(row.district),
     municipality: optionalString(row.municipality),
@@ -123,9 +113,7 @@ function asJoinableRun(row: Record<string, unknown>): JoinableRun {
   };
 }
 
-export async function listJoinableRuns(
-  locationQuery?: string,
-): Promise<ListRunsResult> {
+export async function listJoinableRuns(locationQuery?: string): Promise<ListRunsResult> {
   if (!hasPublicSupabaseEnv()) {
     return { runs: [], error: "Could not load runs." };
   }
@@ -134,45 +122,23 @@ export async function listJoinableRuns(
     const supabase = await createClient();
     const q = normalizeLocationQuery(locationQuery);
 
-    const runQuery = (columns: string) => {
-      let query = supabase
-        .from("social_runs")
-        .select(columns)
-        .eq("status", "scheduled")
-        .gt("starts_at", new Date().toISOString())
-        .order("starts_at", { ascending: true });
-      if (q) {
-        query = query.ilike("location_name", `%${escapeIlike(q)}%`);
-      }
-      return query;
-    };
-
-    const structured = await runQuery(JOINABLE_RUN_COLUMNS);
-    if (!structured.error) {
-      return {
-        runs: toJoinableRuns(structured.data),
-        error: null,
-      };
+    let query = supabase
+      .from("social_runs")
+      .select(JOINABLE_RUN_COLUMNS)
+      .eq("status", "scheduled")
+      .gt("starts_at", new Date().toISOString())
+      .order("starts_at", { ascending: true });
+    if (q) {
+      query = query.ilike("location_name", `%${escapeIlike(q)}%`);
     }
 
-    const withCounts = await runQuery(JOINABLE_RUN_COLUMNS_WITH_COUNTS);
-    if (!withCounts.error) {
-      return {
-        runs: toJoinableRuns(withCounts.data),
-        error: null,
-      };
-    }
-
-    const fallback = await runQuery(JOINABLE_RUN_COLUMNS_MIN);
-    if (fallback.error) {
-      console.error("listJoinableRuns failed", fallback.error);
+    const { data, error } = await query;
+    if (error) {
+      console.error("listJoinableRuns failed", error);
       return { runs: [], error: "Could not load runs." };
     }
 
-    return {
-      runs: toJoinableRuns(fallback.data),
-      error: null,
-    };
+    return { runs: toJoinableRuns(data), error: null };
   } catch (error) {
     console.error("listJoinableRuns failed", error);
     return { runs: [], error: "Could not load runs." };

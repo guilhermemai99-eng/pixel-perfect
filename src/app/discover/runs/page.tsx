@@ -1,11 +1,9 @@
 import { EmptyState } from "@/app/components/empty-state";
 import { PageHeader } from "@/app/components/page-header";
 import { RunCard } from "@/app/components/run-card";
-import { loadGoingFacesByRun } from "@/lib/going-faces";
+import { loadDiscoverLiveRuns } from "@/lib/data/discover-runs";
 import { loadJoinedRunIds } from "@/lib/joined-runs";
-import { listJoinableRuns, normalizeLocationQuery } from "@/lib/runs";
-import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { normalizeLocationQuery } from "@/lib/runs";
 import { createCtaLabel, runsLoadBody, runsLoadTitle } from "@/lib/voice";
 
 export const dynamic = "force-dynamic";
@@ -17,17 +15,7 @@ export default async function DiscoverRunsPage({
 }) {
   const { q: rawQuery } = await searchParams;
   const query = normalizeLocationQuery(rawQuery);
-  const { runs, error } = await listJoinableRuns(query || undefined);
-
-  let facesByRun = new Map();
-  if (!error && runs.length > 0 && hasPublicSupabaseEnv()) {
-    const supabase = await createClient();
-    facesByRun = await loadGoingFacesByRun(
-      supabase,
-      runs.map((run) => run.id),
-      3,
-    );
-  }
+  const { runs, facesByRun, error } = await loadDiscoverLiveRuns(query || undefined);
 
   const items = error
     ? []
@@ -47,9 +35,7 @@ export default async function DiscoverRunsPage({
         backHref={query ? `/discover?q=${encodeURIComponent(query)}` : "/discover"}
       />
       <section className="page-section">
-        <h1 className="home-headline">
-          {query ? query.toUpperCase() : "ALL DISCOVER RUNS."}
-        </h1>
+        <h1 className="home-headline">{query ? query.toUpperCase() : "ALL DISCOVER RUNS."}</h1>
         {error ? (
           <EmptyState
             title={runsLoadTitle()}

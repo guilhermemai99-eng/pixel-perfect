@@ -21,35 +21,15 @@ export default async function EditRunPage({
   }
 
   const { supabase, user } = await requireUser(`/runs/${id}/edit`);
-  const fullSelect =
-    "id, host_id, title, description, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, status, location_type, country, district, municipality, latitude, longitude";
-  const minSelect =
-    "id, host_id, title, description, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, status";
-
-  let { data: run } = await supabase
+  const { data: run, error: loadError } = await supabase
     .from("social_runs")
-    .select(fullSelect)
+    .select(
+      "id, host_id, title, description, location_name, meeting_point, starts_at, distance_m, pace_min_seconds_per_km, pace_max_seconds_per_km, status, location_type, country, district, municipality, latitude, longitude",
+    )
     .eq("id", id)
     .maybeSingle();
 
-  if (!run) {
-    const fallback = await supabase
-      .from("social_runs")
-      .select(minSelect)
-      .eq("id", id)
-      .maybeSingle();
-    run = fallback.data
-      ? {
-          ...fallback.data,
-          location_type: null,
-          country: null,
-          district: null,
-          municipality: null,
-          latitude: null,
-          longitude: null,
-        }
-      : null;
-  }
+  if (loadError) console.error("edit run failed", loadError);
 
   if (!run) notFound();
   if (run.host_id !== user.id || run.status !== "scheduled") {
