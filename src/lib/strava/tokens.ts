@@ -15,6 +15,7 @@ type ConnectionRow = {
 export async function getValidStravaAccessToken(
   supabase: StravaDb,
   userId: string,
+  opts?: { force?: boolean },
 ): Promise<{ accessToken: string; connection: ConnectionRow } | null> {
   const { data } = await supabase
     .from("strava_connections")
@@ -33,7 +34,7 @@ export async function getValidStravaAccessToken(
     refresh_token: decryptToken(row.refresh_token),
   };
   const expiresAt = new Date(connection.expires_at).getTime();
-  if (expiresAt - Date.now() > 120_000) {
+  if (!opts?.force && expiresAt - Date.now() > 120_000) {
     return { accessToken: connection.access_token, connection };
   }
 
@@ -55,14 +56,14 @@ export async function getValidStravaAccessToken(
     message?: string;
   };
 
-  if (!res.ok || !json.access_token || !json.refresh_token || !json.expires_at) {
+  if (!res.ok || !json.access_token || !json.expires_at) {
     console.error("strava refresh failed", json.message || json);
     return null;
   }
 
   const patch = {
     access_token: json.access_token,
-    refresh_token: json.refresh_token,
+    refresh_token: json.refresh_token || connection.refresh_token,
     expires_at: new Date(json.expires_at * 1000).toISOString(),
   };
   await supabase

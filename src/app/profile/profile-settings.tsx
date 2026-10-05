@@ -119,13 +119,17 @@ export function StravaPanel({
   connected,
   configured,
   canReadActivities,
+  notice = null,
+  initialError = null,
 }: {
   connected: boolean;
   configured: boolean;
   canReadActivities: boolean;
+  notice?: string | null;
+  initialError?: string | null;
 }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [pending, startTransition] = useTransition();
 
   function disconnect() {
@@ -160,6 +164,7 @@ export function StravaPanel({
         Connect to import running activities and verified PRs. Tokens never
         leave the server.
       </p>
+      {notice ? <p className="meta banner-ok">{notice}</p> : null}
       {connected ? (
         <>
           {canReadActivities ? <p className="rsvp-in-pop success-chip">CONNECTED ✓</p> : null}

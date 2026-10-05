@@ -55,7 +55,8 @@ const STEPS = [
 
 type Step = (typeof STEPS)[number];
 
-function startStep(profile: ProfileSeed): Step {
+function startStep(profile: ProfileSeed, justConnected: boolean): Step {
+  if (justConnected) return "strava";
   const raw = profile.onboarding_step;
   if (raw && (STEPS as readonly string[]).includes(raw) && raw !== "done") {
     return raw as Step;
@@ -66,13 +67,21 @@ function startStep(profile: ProfileSeed): Step {
 export function OnboardingFlow({
   profile,
   stravaConfigured,
+  stravaConnected,
+  stravaCanRead,
+  initialError = null,
+  justConnected = false,
 }: {
   profile: ProfileSeed;
   stravaConfigured: boolean;
+  stravaConnected: boolean;
+  stravaCanRead: boolean;
+  initialError?: string | null;
+  justConnected?: boolean;
 }) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>(() => startStep(profile));
-  const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>(() => startStep(profile, justConnected));
+  const [error, setError] = useState<string | null>(initialError);
   const [pending, startTransition] = useTransition();
   const [name, setName] = useState(profile.display_name);
   const [handle, setHandle] = useState(profile.handle);
@@ -551,13 +560,26 @@ export function OnboardingFlow({
           <p className="lede">
             Connect Strava to import verified PRs. Tokens stay server-side.
           </p>
-          {stravaConfigured ? (
-            <StravaConnectButton className="btn primary btn-xl" label="Connect Strava" />
-          ) : (
+          {stravaConnected && stravaCanRead ? (
+            <p className="rsvp-in-pop success-chip">CONNECTED ✓</p>
+          ) : null}
+          {stravaConnected && !stravaCanRead ? (
+            <p className="form-error">Allow activity access to import your runs.</p>
+          ) : null}
+          {justConnected && stravaConnected ? (
+            <p className="meta banner-ok">Strava connected.</p>
+          ) : null}
+          {stravaConfigured && !(stravaConnected && stravaCanRead) ? (
+            <StravaConnectButton
+              className="btn primary btn-xl"
+              label={stravaConnected ? "Reauthorize Strava" : "Connect Strava"}
+            />
+          ) : null}
+          {!stravaConfigured ? (
             <p className="meta">Strava not configured on this environment yet.</p>
-          )}
+          ) : null}
           <button className="btn" type="button" onClick={() => void continueFrom("strava")}>
-            Skip for now
+            {stravaConnected ? "Continue" : "Skip for now"}
           </button>
         </section>
       ) : null}
