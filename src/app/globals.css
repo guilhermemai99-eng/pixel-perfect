@@ -1,3 +1,4 @@
+/* PULSE design system. Product screens load this file. src/styles.css is not part of the product. */
 :root {
   /* PULSE foundations — Figma PULSE-Home / 00 — Foundations */
   --color-bg-canvas: #f5f3ee;
