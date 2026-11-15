@@ -58,7 +58,7 @@ type Step = (typeof STEPS)[number];
 function startStep(profile: ProfileSeed, justConnected: boolean): Step {
   if (justConnected) return "strava";
   const raw = profile.onboarding_step;
-  if (raw && (STEPS as readonly string[]).includes(raw) && raw !== "done") {
+  if (raw && (STEPS as readonly string[]).includes(raw)) {
     return raw as Step;
   }
   return "intro";
